@@ -32,10 +32,14 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Helium AI — Build apps and websites by chatting" },
       { name: "description", content: "Your playful AI co-pilot for designing apps, websites and UI." },
-      { property: "og:title", content: "Helium AI" },
-      { property: "og:description", content: "Build apps and websites by chatting." },
+      { property: "og:title", content: "Helium AI — Build apps and websites by chatting" },
+      { property: "og:description", content: "Your playful AI co-pilot for designing apps, websites and UI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Helium AI — Build apps and websites by chatting" },
+      { name: "twitter:description", content: "Your playful AI co-pilot for designing apps, websites and UI." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3eafa9ee-10b8-4c3f-9546-eab810956ced" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3eafa9ee-10b8-4c3f-9546-eab810956ced" },
     ],
     links: [
       {
