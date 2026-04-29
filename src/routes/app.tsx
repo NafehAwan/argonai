@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
   Send,
@@ -9,6 +9,9 @@ import {
   Trash2,
   Loader2,
   Eye,
+  Pencil,
+  Check,
+  X,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +34,7 @@ interface Message {
   role: "user" | "assistant" | "system";
   content: string;
   conversation_id: string;
+  created_at?: string;
 }
 
 function AppPage() {
@@ -42,6 +46,9 @@ function AppPage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [historyLoading, setHistoryLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -72,33 +79,62 @@ function AppPage() {
   };
 
   const loadMessages = async (id: string) => {
+    setHistoryLoading(true);
     const { data, error } = await supabase
       .from("messages")
-      .select("id,role,content,conversation_id")
+      .select("id,role,content,conversation_id,created_at")
       .eq("conversation_id", id)
       .order("created_at", { ascending: true });
+    setHistoryLoading(false);
     if (error) return toast.error(error.message);
     setMessages((data ?? []) as Message[]);
+    // Auto-restore preview if last assistant message has HTML
+    const lastA = [...(data ?? [])].reverse().find((m: any) => m.role === "assistant");
+    if (lastA) {
+      const html = extractHtmlBlock(lastA.content);
+      setPreviewHtml(html ?? null);
+    } else {
+      setPreviewHtml(null);
+    }
   };
 
   const newChat = async () => {
     if (!user) return;
     const { data, error } = await supabase
       .from("conversations")
-      .insert({ user_id: user.id, title: "New chat" })
+      .insert({ user_id: user.id, title: "New project" })
       .select()
       .single();
     if (error) return toast.error(error.message);
     setConversations((c) => [data as Conversation, ...c]);
     setActiveId(data.id);
     setMessages([]);
+    setPreviewHtml(null);
   };
 
   const deleteChat = async (id: string) => {
+    if (!confirm("Delete this project? This can't be undone.")) return;
     const { error } = await supabase.from("conversations").delete().eq("id", id);
     if (error) return toast.error(error.message);
     setConversations((c) => c.filter((x) => x.id !== id));
     if (activeId === id) setActiveId(null);
+  };
+
+  const startRename = (c: Conversation) => {
+    setRenamingId(c.id);
+    setRenameValue(c.title);
+  };
+
+  const commitRename = async () => {
+    if (!renamingId) return;
+    const newTitle = renameValue.trim() || "Untitled";
+    const { error } = await supabase
+      .from("conversations")
+      .update({ title: newTitle })
+      .eq("id", renamingId);
+    if (error) return toast.error(error.message);
+    setConversations((c) => c.map((x) => (x.id === renamingId ? { ...x, title: newTitle } : x)));
+    setRenamingId(null);
   };
 
   const signOut = async () => {
@@ -109,11 +145,12 @@ function AppPage() {
   const send = async () => {
     if (!input.trim() || sending || !user) return;
     let convoId = activeId;
+    const isFirstMessage = messages.length === 0;
 
     if (!convoId) {
       const { data, error } = await supabase
         .from("conversations")
-        .insert({ user_id: user.id, title: input.slice(0, 40) })
+        .insert({ user_id: user.id, title: input.slice(0, 50) })
         .select()
         .single();
       if (error) return toast.error(error.message);
@@ -122,24 +159,29 @@ function AppPage() {
       setActiveId(convoId);
     }
 
-    const userMsg = { role: "user" as const, content: input.trim(), conversation_id: convoId! };
+    const userText = input.trim();
+    const userMsg = { role: "user" as const, content: userText, conversation_id: convoId! };
     setInput("");
 
-    // Optimistic insert
     const tempId = `temp-${Date.now()}`;
-    setMessages((m) => [...m, { ...userMsg, id: tempId } as Message]);
+    setMessages((m) => [
+      ...m,
+      { ...userMsg, id: tempId, created_at: new Date().toISOString() } as Message,
+    ]);
 
-    // Persist user message
     await supabase.from("messages").insert({ ...userMsg, user_id: user.id });
 
-    // Title from first message
-    if (messages.length === 0) {
+    if (isFirstMessage) {
       await supabase
         .from("conversations")
-        .update({ title: userMsg.content.slice(0, 40), updated_at: new Date().toISOString() })
+        .update({ title: userText.slice(0, 50), updated_at: new Date().toISOString() })
         .eq("id", convoId!);
       setConversations((c) =>
-        c.map((x) => (x.id === convoId ? { ...x, title: userMsg.content.slice(0, 40) } : x)),
+        c.map((x) =>
+          x.id === convoId
+            ? { ...x, title: userText.slice(0, 50), updated_at: new Date().toISOString() }
+            : x,
+        ),
       );
     }
 
@@ -147,7 +189,13 @@ function AppPage() {
     const assistantId = `streaming-${Date.now()}`;
     setMessages((m) => [
       ...m,
-      { id: assistantId, role: "assistant", content: "", conversation_id: convoId! },
+      {
+        id: assistantId,
+        role: "assistant",
+        content: "",
+        conversation_id: convoId!,
+        created_at: new Date().toISOString(),
+      },
     ]);
 
     try {
@@ -198,7 +246,6 @@ function AppPage() {
         }
       }
 
-      // Persist assistant message
       await supabase
         .from("messages")
         .insert({ role: "assistant", content: acc, conversation_id: convoId!, user_id: user.id });
@@ -206,8 +253,14 @@ function AppPage() {
         .from("conversations")
         .update({ updated_at: new Date().toISOString() })
         .eq("id", convoId!);
+      setConversations((c) =>
+        [...c]
+          .map((x) =>
+            x.id === convoId ? { ...x, updated_at: new Date().toISOString() } : x,
+          )
+          .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
+      );
 
-      // Auto-open preview if HTML detected
       const html = extractHtmlBlock(acc);
       if (html) setPreviewHtml(html);
     } catch (e: any) {
@@ -218,6 +271,8 @@ function AppPage() {
     }
   };
 
+  const groupedConversations = useMemo(() => groupByDate(conversations), [conversations]);
+
   if (loading || !user) {
     return (
       <div className="grid min-h-screen place-items-center">
@@ -225,6 +280,8 @@ function AppPage() {
       </div>
     );
   }
+
+  const activeTitle = conversations.find((c) => c.id === activeId)?.title || "New project";
 
   return (
     <div className="flex h-screen w-full overflow-hidden">
@@ -246,35 +303,34 @@ function AppPage() {
             <Plus className="h-4 w-4" /> New project
           </button>
         </div>
-        <nav className="mt-4 flex-1 space-y-1 overflow-y-auto px-2 pb-3">
+        <nav className="mt-4 flex-1 space-y-4 overflow-y-auto px-2 pb-3">
           {conversations.length === 0 && (
             <div className="px-3 py-6 text-center text-xs text-foreground/50">
-              No projects yet. Start a chat!
+              No projects yet. Click <b>New project</b> to start.
             </div>
           )}
-          {conversations.map((c) => (
-            <div
-              key={c.id}
-              className={`group flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition ${
-                activeId === c.id
-                  ? "bg-accent text-accent-foreground"
-                  : "text-foreground/80 hover:bg-muted"
-              }`}
-            >
-              <button
-                className="flex flex-1 items-center gap-2 truncate text-left"
-                onClick={() => setActiveId(c.id)}
-              >
-                <MessageSquare className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{c.title || "Untitled"}</span>
-              </button>
-              <button
-                onClick={() => deleteChat(c.id)}
-                className="opacity-0 transition group-hover:opacity-100"
-                aria-label="Delete chat"
-              >
-                <Trash2 className="h-3.5 w-3.5 text-foreground/50 hover:text-destructive" />
-              </button>
+          {groupedConversations.map((group) => (
+            <div key={group.label}>
+              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-foreground/40">
+                {group.label}
+              </div>
+              <div className="space-y-1">
+                {group.items.map((c) => (
+                  <ConversationRow
+                    key={c.id}
+                    c={c}
+                    active={activeId === c.id}
+                    onSelect={() => setActiveId(c.id)}
+                    onDelete={() => deleteChat(c.id)}
+                    onRename={() => startRename(c)}
+                    isRenaming={renamingId === c.id}
+                    renameValue={renameValue}
+                    setRenameValue={setRenameValue}
+                    commitRename={commitRename}
+                    cancelRename={() => setRenamingId(null)}
+                  />
+                ))}
+              </div>
             </div>
           ))}
         </nav>
@@ -295,11 +351,11 @@ function AppPage() {
       {/* Main */}
       <main className="flex flex-1 flex-col overflow-hidden">
         <div className="flex items-center justify-between border-b bg-white/40 px-4 py-3 backdrop-blur md:px-6">
-          <div className="flex items-center gap-2 md:hidden">
-            <div className="grid h-7 w-7 place-items-center rounded-lg bg-helium">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="grid h-7 w-7 place-items-center rounded-lg bg-helium md:hidden">
               <Sparkles className="h-3.5 w-3.5 text-white" />
             </div>
-            <span className="text-sm font-semibold">Helium AI</span>
+            <span className="truncate text-sm font-medium text-foreground/80">{activeTitle}</span>
           </div>
           <div className="flex items-center gap-2 md:hidden">
             <button
@@ -312,31 +368,26 @@ function AppPage() {
               Sign out
             </button>
           </div>
-          <div className="hidden text-sm text-foreground/60 md:block">
-            {conversations.find((c) => c.id === activeId)?.title || "New conversation"}
-          </div>
-          {previewHtml && (
-            <button
-              onClick={() => setPreviewHtml(previewHtml)}
-              className="hidden items-center gap-1.5 rounded-full border bg-white/70 px-3 py-1.5 text-xs font-medium md:inline-flex"
-            >
-              <Eye className="h-3.5 w-3.5" /> Preview open
-            </button>
-          )}
         </div>
 
         <div className="flex flex-1 overflow-hidden">
-          {/* Chat column */}
           <div className="flex flex-1 flex-col overflow-hidden">
             <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 md:px-8">
               <div className="mx-auto max-w-2xl space-y-5">
-                {messages.length === 0 && (
+                {historyLoading && (
+                  <div className="text-center text-xs text-foreground/50">
+                    <Loader2 className="mx-auto mb-2 h-4 w-4 animate-spin" />
+                    Loading conversation…
+                  </div>
+                )}
+                {!historyLoading && messages.length === 0 && (
                   <EmptyState onPick={(p) => setInput(p)} />
                 )}
-                {messages.map((m) => (
+                {messages.map((m, i) => (
                   <MessageBubble
                     key={m.id}
                     message={m}
+                    showTimestamp={shouldShowTimestamp(messages, i)}
                     onOpenPreview={(html) => setPreviewHtml(html)}
                   />
                 ))}
@@ -381,7 +432,6 @@ function AppPage() {
             </div>
           </div>
 
-          {/* Preview pane */}
           {previewHtml && (
             <div className="hidden w-[44%] shrink-0 border-l p-3 lg:block">
               <PreviewPane html={previewHtml} onClose={() => setPreviewHtml(null)} />
@@ -389,13 +439,98 @@ function AppPage() {
           )}
         </div>
 
-        {/* Mobile preview overlay */}
         {previewHtml && (
           <div className="fixed inset-0 z-40 bg-black/40 p-3 backdrop-blur lg:hidden">
             <PreviewPane html={previewHtml} onClose={() => setPreviewHtml(null)} />
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+function ConversationRow({
+  c,
+  active,
+  onSelect,
+  onDelete,
+  onRename,
+  isRenaming,
+  renameValue,
+  setRenameValue,
+  commitRename,
+  cancelRename,
+}: {
+  c: Conversation;
+  active: boolean;
+  onSelect: () => void;
+  onDelete: () => void;
+  onRename: () => void;
+  isRenaming: boolean;
+  renameValue: string;
+  setRenameValue: (v: string) => void;
+  commitRename: () => void;
+  cancelRename: () => void;
+}) {
+  if (isRenaming) {
+    return (
+      <div className="flex items-center gap-1 rounded-xl bg-accent px-2 py-1.5">
+        <input
+          autoFocus
+          value={renameValue}
+          onChange={(e) => setRenameValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commitRename();
+            if (e.key === "Escape") cancelRename();
+          }}
+          className="flex-1 rounded-md border bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+        />
+        <button
+          onClick={commitRename}
+          className="grid h-6 w-6 place-items-center rounded text-foreground/60 hover:bg-white"
+        >
+          <Check className="h-3.5 w-3.5" />
+        </button>
+        <button
+          onClick={cancelRename}
+          className="grid h-6 w-6 place-items-center rounded text-foreground/60 hover:bg-white"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 text-sm transition ${
+        active ? "bg-accent text-accent-foreground" : "text-foreground/80 hover:bg-muted"
+      }`}
+    >
+      <button
+        className="flex flex-1 items-center gap-2 truncate text-left"
+        onClick={onSelect}
+        onDoubleClick={onRename}
+        title="Double-click to rename"
+      >
+        <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">{c.title || "Untitled"}</span>
+      </button>
+      <div className="flex opacity-0 transition group-hover:opacity-100">
+        <button
+          onClick={onRename}
+          className="grid h-6 w-6 place-items-center rounded text-foreground/50 hover:text-foreground"
+          aria-label="Rename"
+        >
+          <Pencil className="h-3 w-3" />
+        </button>
+        <button
+          onClick={onDelete}
+          className="grid h-6 w-6 place-items-center rounded text-foreground/50 hover:text-destructive"
+          aria-label="Delete"
+        >
+          <Trash2 className="h-3 w-3" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -433,21 +568,21 @@ function EmptyState({ onPick }: { onPick: (p: string) => void }) {
 
 function MessageBubble({
   message,
+  showTimestamp,
   onOpenPreview,
 }: {
   message: Message;
+  showTimestamp: boolean;
   onOpenPreview: (html: string) => void;
 }) {
   const isUser = message.role === "user";
   const html = !isUser ? extractHtmlBlock(message.content) : null;
 
   return (
-    <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+    <div className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
       <div
         className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm shadow-sm ${
-          isUser
-            ? "bg-helium text-white shadow-helium"
-            : "glass text-foreground"
+          isUser ? "bg-helium text-white shadow-helium" : "glass text-foreground"
         }`}
       >
         {isUser ? (
@@ -468,6 +603,51 @@ function MessageBubble({
           </>
         )}
       </div>
+      {showTimestamp && message.created_at && (
+        <span className="mt-1 px-1 text-[10px] text-foreground/40">
+          {formatTime(message.created_at)}
+        </span>
+      )}
     </div>
   );
+}
+
+function formatTime(iso: string) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function shouldShowTimestamp(msgs: Message[], i: number) {
+  if (i === msgs.length - 1) return true;
+  const cur = msgs[i];
+  const next = msgs[i + 1];
+  if (!cur.created_at || !next.created_at) return false;
+  return new Date(next.created_at).getTime() - new Date(cur.created_at).getTime() > 5 * 60 * 1000;
+}
+
+function groupByDate(items: Conversation[]) {
+  const today: Conversation[] = [];
+  const yesterday: Conversation[] = [];
+  const week: Conversation[] = [];
+  const earlier: Conversation[] = [];
+
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = startOfToday - 24 * 60 * 60 * 1000;
+  const startOfWeek = startOfToday - 7 * 24 * 60 * 60 * 1000;
+
+  for (const c of items) {
+    const t = new Date(c.updated_at).getTime();
+    if (t >= startOfToday) today.push(c);
+    else if (t >= startOfYesterday) yesterday.push(c);
+    else if (t >= startOfWeek) week.push(c);
+    else earlier.push(c);
+  }
+
+  return [
+    { label: "Today", items: today },
+    { label: "Yesterday", items: yesterday },
+    { label: "Previous 7 days", items: week },
+    { label: "Earlier", items: earlier },
+  ].filter((g) => g.items.length > 0);
 }
