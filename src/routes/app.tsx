@@ -45,7 +45,11 @@ function AppPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const [previewHtml, setPreviewHtmlState] = useState<string | null>(null);
+  const setPreviewForActive = (html: string | null) => {
+    setPreviewHtmlState(html);
+    if (activeId) writeSavedPreview(activeId, html);
+  };
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -87,15 +91,19 @@ function AppPage() {
       .order("created_at", { ascending: true });
     setHistoryLoading(false);
     if (error) return toast.error(error.message);
-    setMessages((data ?? []) as Message[]);
-    // Auto-restore preview if last assistant message has HTML
-    const lastA = [...(data ?? [])].reverse().find((m: any) => m.role === "assistant");
-    if (lastA) {
-      const html = extractHtmlBlock(lastA.content);
-      setPreviewHtml(html ?? null);
-    } else {
-      setPreviewHtml(null);
+    const msgs = (data ?? []) as Message[];
+    setMessages(msgs);
+
+    // Restore preview: prefer per-project saved selection, else last assistant HTML
+    const saved = readSavedPreview(id);
+    if (saved) {
+      setPreviewHtmlState(saved);
+      return;
     }
+    const lastA = [...msgs].reverse().find((m) => m.role === "assistant");
+    const html = lastA ? extractHtmlBlock(lastA.content) : null;
+    setPreviewHtmlState(html ?? null);
+    writeSavedPreview(id, html ?? null);
   };
 
   const newChat = async () => {
@@ -109,7 +117,7 @@ function AppPage() {
     setConversations((c) => [data as Conversation, ...c]);
     setActiveId(data.id);
     setMessages([]);
-    setPreviewHtml(null);
+    setPreviewForActive(null);
   };
 
   const deleteChat = async (id: string) => {
@@ -117,6 +125,7 @@ function AppPage() {
     const { error } = await supabase.from("conversations").delete().eq("id", id);
     if (error) return toast.error(error.message);
     setConversations((c) => c.filter((x) => x.id !== id));
+    clearSavedPreview(id);
     if (activeId === id) setActiveId(null);
   };
 
@@ -262,7 +271,7 @@ function AppPage() {
       );
 
       const html = extractHtmlBlock(acc);
-      if (html) setPreviewHtml(html);
+      if (html) setPreviewForActive(html);
     } catch (e: any) {
       toast.error(e.message ?? "Chat failed");
       setMessages((m) => m.filter((x) => x.id !== assistantId));
@@ -388,7 +397,7 @@ function AppPage() {
                     key={m.id}
                     message={m}
                     showTimestamp={shouldShowTimestamp(messages, i)}
-                    onOpenPreview={(html) => setPreviewHtml(html)}
+                    onOpenPreview={(html) => setPreviewForActive(html)}
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
@@ -434,14 +443,14 @@ function AppPage() {
 
           {previewHtml && (
             <div className="hidden w-[44%] shrink-0 border-l p-3 lg:block">
-              <PreviewPane html={previewHtml} onClose={() => setPreviewHtml(null)} />
+              <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
             </div>
           )}
         </div>
 
         {previewHtml && (
           <div className="fixed inset-0 z-40 bg-black/40 p-3 backdrop-blur lg:hidden">
-            <PreviewPane html={previewHtml} onClose={() => setPreviewHtml(null)} />
+            <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
           </div>
         )}
       </main>
@@ -650,4 +659,35 @@ function groupByDate(items: Conversation[]) {
     { label: "Previous 7 days", items: week },
     { label: "Earlier", items: earlier },
   ].filter((g) => g.items.length > 0);
+}
+
+// --- Per-project preview persistence (localStorage) ---
+const PREVIEW_KEY = (id: string) => `helium:preview:${id}`;
+
+function readSavedPreview(id: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(PREVIEW_KEY(id));
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedPreview(id: string, html: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (html) window.localStorage.setItem(PREVIEW_KEY(id), html);
+    else window.localStorage.removeItem(PREVIEW_KEY(id));
+  } catch {
+    /* quota / disabled — ignore */
+  }
+}
+
+function clearSavedPreview(id: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PREVIEW_KEY(id));
+  } catch {
+    /* ignore */
+  }
 }
