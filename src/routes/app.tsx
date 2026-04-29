@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus,
@@ -12,10 +12,17 @@ import {
   Pencil,
   Check,
   X,
+  Square,
+  RotateCcw,
+  Copy,
+  Settings,
+  Crown,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useProfile } from "@/lib/profile";
+import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
 import { PreviewPane, extractHtmlBlock } from "@/components/PreviewPane";
 
@@ -39,6 +46,7 @@ interface Message {
 
 function AppPage() {
   const { user, loading } = useAuth();
+  const { profile } = useProfile(user?.id);
   const navigate = useNavigate();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -53,7 +61,9 @@ function AppPage() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!loading && !user) navigate({ to: "/auth" });
@@ -64,6 +74,11 @@ function AppPage() {
   }, [user]);
 
   useEffect(() => {
+    // Cancel in-flight stream when switching projects
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
     if (activeId) loadMessages(activeId);
     else setMessages([]);
   }, [activeId]);
@@ -94,7 +109,6 @@ function AppPage() {
     const msgs = (data ?? []) as Message[];
     setMessages(msgs);
 
-    // Restore preview: prefer per-project saved selection, else last assistant HTML
     const saved = readSavedPreview(id);
     if (saved) {
       setPreviewHtmlState(saved);
@@ -151,6 +165,127 @@ function AppPage() {
     navigate({ to: "/" });
   };
 
+  const stop = () => {
+    abortRef.current?.abort();
+  };
+
+  // Core stream runner — uses an explicit history (so regenerate can re-use prior history without re-inserting user msg)
+  const runStream = async (
+    convoId: string,
+    history: { role: string; content: string }[],
+  ) => {
+    if (!user) return;
+    setSending(true);
+    const assistantId = `streaming-${Date.now()}`;
+    setMessages((m) => [
+      ...m,
+      {
+        id: assistantId,
+        role: "assistant",
+        content: "",
+        conversation_id: convoId,
+        created_at: new Date().toISOString(),
+      },
+    ]);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let acc = "";
+    let aborted = false;
+
+    try {
+      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
+        body: JSON.stringify({ messages: history }),
+        signal: controller.signal,
+      });
+
+      if (!resp.ok || !resp.body) {
+        const err = await resp.json().catch(() => ({ error: "Request failed" }));
+        throw new Error(err.error || "Request failed");
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() || "";
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t.startsWith("data:")) continue;
+          const payload = t.slice(5).trim();
+          if (payload === "[DONE]") continue;
+          try {
+            const json = JSON.parse(payload);
+            const delta = json.choices?.[0]?.delta?.content ?? "";
+            if (delta) {
+              acc += delta;
+              setMessages((m) =>
+                m.map((x) => (x.id === assistantId ? { ...x, content: acc } : x)),
+              );
+            }
+          } catch {
+            /* ignore partial */
+          }
+        }
+      }
+    } catch (e: any) {
+      if (e?.name === "AbortError") {
+        aborted = true;
+      } else {
+        toast.error(e.message ?? "Chat failed");
+        setMessages((m) => m.filter((x) => x.id !== assistantId));
+        setSending(false);
+        abortRef.current = null;
+        return;
+      }
+    }
+
+    // Persist whatever we got (full or partial)
+    if (acc.trim()) {
+      const finalContent = aborted ? acc + "\n\n_⏹ Stopped_" : acc;
+      setMessages((m) =>
+        m.map((x) => (x.id === assistantId ? { ...x, content: finalContent } : x)),
+      );
+      await supabase
+        .from("messages")
+        .insert({
+          role: "assistant",
+          content: finalContent,
+          conversation_id: convoId,
+          user_id: user.id,
+        });
+      await supabase
+        .from("conversations")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", convoId);
+      setConversations((c) =>
+        [...c]
+          .map((x) => (x.id === convoId ? { ...x, updated_at: new Date().toISOString() } : x))
+          .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
+      );
+
+      const html = extractHtmlBlock(acc);
+      if (html) setPreviewForActive(html);
+    } else {
+      // nothing arrived — drop the placeholder
+      setMessages((m) => m.filter((x) => x.id !== assistantId));
+    }
+
+    setSending(false);
+    abortRef.current = null;
+  };
+
   const send = async () => {
     if (!input.trim() || sending || !user) return;
     let convoId = activeId;
@@ -194,90 +329,24 @@ function AppPage() {
       );
     }
 
-    setSending(true);
-    const assistantId = `streaming-${Date.now()}`;
-    setMessages((m) => [
-      ...m,
-      {
-        id: assistantId,
-        role: "assistant",
-        content: "",
-        conversation_id: convoId!,
-        created_at: new Date().toISOString(),
-      },
-    ]);
+    const history = [...messages, userMsg].map((m) => ({ role: m.role, content: m.content }));
+    await runStream(convoId!, history);
+  };
 
-    try {
-      const history = [...messages, userMsg].map((m) => ({ role: m.role, content: m.content }));
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
-      const resp = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        },
-        body: JSON.stringify({ messages: history }),
-      });
-
-      if (!resp.ok || !resp.body) {
-        const err = await resp.json().catch(() => ({ error: "Request failed" }));
-        throw new Error(err.error || "Request failed");
-      }
-
-      const reader = resp.body.getReader();
-      const decoder = new TextDecoder();
-      let acc = "";
-      let buf = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += decoder.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop() || "";
-        for (const line of lines) {
-          const t = line.trim();
-          if (!t.startsWith("data:")) continue;
-          const payload = t.slice(5).trim();
-          if (payload === "[DONE]") continue;
-          try {
-            const json = JSON.parse(payload);
-            const delta = json.choices?.[0]?.delta?.content ?? "";
-            if (delta) {
-              acc += delta;
-              setMessages((m) =>
-                m.map((x) => (x.id === assistantId ? { ...x, content: acc } : x)),
-              );
-            }
-          } catch {
-            /* ignore */
-          }
-        }
-      }
-
-      await supabase
-        .from("messages")
-        .insert({ role: "assistant", content: acc, conversation_id: convoId!, user_id: user.id });
-      await supabase
-        .from("conversations")
-        .update({ updated_at: new Date().toISOString() })
-        .eq("id", convoId!);
-      setConversations((c) =>
-        [...c]
-          .map((x) =>
-            x.id === convoId ? { ...x, updated_at: new Date().toISOString() } : x,
-          )
-          .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
-      );
-
-      const html = extractHtmlBlock(acc);
-      if (html) setPreviewForActive(html);
-    } catch (e: any) {
-      toast.error(e.message ?? "Chat failed");
-      setMessages((m) => m.filter((x) => x.id !== assistantId));
-    } finally {
-      setSending(false);
+  const regenerate = async () => {
+    if (sending || !activeId || !user) return;
+    // Find last assistant message, delete it, then re-stream using the history up to that point.
+    const lastAssistantIdx = [...messages].map((m) => m.role).lastIndexOf("assistant");
+    if (lastAssistantIdx === -1) return;
+    const lastAssistant = messages[lastAssistantIdx];
+    // Delete from DB if it's a real row
+    if (!lastAssistant.id.startsWith("streaming-") && !lastAssistant.id.startsWith("temp-")) {
+      await supabase.from("messages").delete().eq("id", lastAssistant.id);
     }
+    const trimmed = messages.slice(0, lastAssistantIdx);
+    setMessages(trimmed);
+    const history = trimmed.map((m) => ({ role: m.role, content: m.content }));
+    await runStream(activeId, history);
   };
 
   const groupedConversations = useMemo(() => groupByDate(conversations), [conversations]);
@@ -291,6 +360,11 @@ function AppPage() {
   }
 
   const activeTitle = conversations.find((c) => c.id === activeId)?.title || "New project";
+  const displayName = profile?.display_name || user.email || "You";
+  const lastAssistantId = (() => {
+    for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === "assistant") return messages[i].id;
+    return null;
+  })();
 
   return (
     <div className="flex h-screen w-full overflow-hidden">
@@ -343,17 +417,51 @@ function AppPage() {
             </div>
           ))}
         </nav>
-        <div className="border-t p-3">
-          <div className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-xs">
-            <span className="truncate text-foreground/70">{user.email}</span>
-            <button
-              onClick={signOut}
-              className="grid h-7 w-7 place-items-center rounded-lg text-foreground/60 hover:bg-muted hover:text-foreground"
-              aria-label="Sign out"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        <div className="relative border-t p-3">
+          {accountMenuOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-10"
+                onClick={() => setAccountMenuOpen(false)}
+              />
+              <div className="absolute bottom-full left-3 right-3 z-20 mb-2 overflow-hidden rounded-xl border bg-white shadow-helium">
+                <Link
+                  to="/settings"
+                  onClick={() => setAccountMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                >
+                  <Settings className="h-4 w-4 text-foreground/60" /> Settings
+                </Link>
+                <Link
+                  to="/pricing"
+                  onClick={() => setAccountMenuOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                >
+                  <Crown className="h-4 w-4 text-helium" />
+                  <span>Upgrade to Pro</span>
+                  <span className="ml-auto rounded-full bg-helium/10 px-1.5 py-0.5 text-[10px] font-semibold text-helium">
+                    NEW
+                  </span>
+                </Link>
+                <button
+                  onClick={signOut}
+                  className="flex w-full items-center gap-2 border-t px-3 py-2 text-sm text-foreground/80 hover:bg-muted"
+                >
+                  <LogOut className="h-4 w-4" /> Sign out
+                </button>
+              </div>
+            </>
+          )}
+          <button
+            onClick={() => setAccountMenuOpen((o) => !o)}
+            className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-muted"
+          >
+            <Avatar src={profile?.avatar_url} name={profile?.display_name} email={user.email} size={32} />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-sm font-medium">{displayName}</div>
+              <div className="truncate text-[11px] text-foreground/50">{user.email}</div>
+            </div>
+          </button>
         </div>
       </aside>
 
@@ -373,9 +481,9 @@ function AppPage() {
             >
               <Plus className="inline h-3 w-3" /> New
             </button>
-            <button onClick={signOut} className="text-xs text-foreground/60">
-              Sign out
-            </button>
+            <Link to="/settings" className="grid h-8 w-8 place-items-center rounded-full hover:bg-muted">
+              <Avatar src={profile?.avatar_url} name={profile?.display_name} email={user.email} size={28} />
+            </Link>
           </div>
         </div>
 
@@ -398,6 +506,10 @@ function AppPage() {
                     message={m}
                     showTimestamp={shouldShowTimestamp(messages, i)}
                     onOpenPreview={(html) => setPreviewForActive(html)}
+                    canRegenerate={
+                      !sending && m.role === "assistant" && m.id === lastAssistantId
+                    }
+                    onRegenerate={regenerate}
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
@@ -422,17 +534,25 @@ function AppPage() {
                     rows={1}
                     className="max-h-40 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
                   />
-                  <button
-                    onClick={send}
-                    disabled={sending || !input.trim()}
-                    className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 disabled:opacity-50"
-                  >
-                    {sending ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
+                  {sending ? (
+                    <button
+                      onClick={stop}
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-foreground/90 text-white transition hover:bg-foreground"
+                      title="Stop generating"
+                      aria-label="Stop generating"
+                    >
+                      <Square className="h-4 w-4 fill-current" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={send}
+                      disabled={!input.trim()}
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 disabled:opacity-50"
+                      aria-label="Send message"
+                    >
                       <Send className="h-4 w-4" />
-                    )}
-                  </button>
+                    </button>
+                  )}
                 </div>
                 <p className="mt-2 text-center text-[11px] text-foreground/50">
                   Helium AI can make mistakes. Always review generated code.
@@ -579,16 +699,31 @@ function MessageBubble({
   message,
   showTimestamp,
   onOpenPreview,
+  canRegenerate,
+  onRegenerate,
 }: {
   message: Message;
   showTimestamp: boolean;
   onOpenPreview: (html: string) => void;
+  canRegenerate: boolean;
+  onRegenerate: () => void;
 }) {
   const isUser = message.role === "user";
   const html = !isUser ? extractHtmlBlock(message.content) : null;
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.error("Couldn't copy");
+    }
+  };
 
   return (
-    <div className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
+    <div className={`group flex flex-col ${isUser ? "items-end" : "items-start"}`}>
       <div
         className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm shadow-sm ${
           isUser ? "bg-helium text-white shadow-helium" : "glass text-foreground"
@@ -612,11 +747,35 @@ function MessageBubble({
           </>
         )}
       </div>
-      {showTimestamp && message.created_at && (
-        <span className="mt-1 px-1 text-[10px] text-foreground/40">
-          {formatTime(message.created_at)}
-        </span>
-      )}
+      <div
+        className={`mt-1 flex items-center gap-1 px-1 opacity-0 transition group-hover:opacity-100 ${
+          isUser ? "flex-row-reverse" : ""
+        }`}
+      >
+        {message.content && (
+          <button
+            onClick={copy}
+            className="grid h-6 w-6 place-items-center rounded-md text-foreground/50 hover:bg-muted hover:text-foreground"
+            title={copied ? "Copied!" : "Copy"}
+            aria-label="Copy message"
+          >
+            {copied ? <Check className="h-3 w-3 text-helium" /> : <Copy className="h-3 w-3" />}
+          </button>
+        )}
+        {canRegenerate && (
+          <button
+            onClick={onRegenerate}
+            className="grid h-6 w-6 place-items-center rounded-md text-foreground/50 hover:bg-muted hover:text-foreground"
+            title="Regenerate response"
+            aria-label="Regenerate response"
+          >
+            <RotateCcw className="h-3 w-3" />
+          </button>
+        )}
+        {showTimestamp && message.created_at && (
+          <span className="text-[10px] text-foreground/40">{formatTime(message.created_at)}</span>
+        )}
+      </div>
     </div>
   );
 }
@@ -661,7 +820,7 @@ function groupByDate(items: Conversation[]) {
   ].filter((g) => g.items.length > 0);
 }
 
-// --- Per-project preview persistence (localStorage) ---
+// --- Per-project preview persistence ---
 const PREVIEW_KEY = (id: string) => `helium:preview:${id}`;
 
 function readSavedPreview(id: string): string | null {
@@ -679,7 +838,7 @@ function writeSavedPreview(id: string, html: string | null) {
     if (html) window.localStorage.setItem(PREVIEW_KEY(id), html);
     else window.localStorage.removeItem(PREVIEW_KEY(id));
   } catch {
-    /* quota / disabled — ignore */
+    /* ignore */
   }
 }
 
