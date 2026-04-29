@@ -45,7 +45,11 @@ function AppPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const [previewHtml, setPreviewHtmlState] = useState<string | null>(null);
+  const setPreviewForActive = (html: string | null) => {
+    setPreviewHtmlState(html);
+    if (activeId) writeSavedPreview(activeId, html);
+  };
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
@@ -120,6 +124,7 @@ function AppPage() {
     const { error } = await supabase.from("conversations").delete().eq("id", id);
     if (error) return toast.error(error.message);
     setConversations((c) => c.filter((x) => x.id !== id));
+    clearSavedPreview(id);
     if (activeId === id) setActiveId(null);
   };
 
