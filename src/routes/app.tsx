@@ -97,12 +97,13 @@ function AppPage() {
     // Restore preview: prefer per-project saved selection, else last assistant HTML
     const saved = readSavedPreview(id);
     if (saved) {
-      setPreviewForActive(saved);
+      setPreviewHtmlState(saved);
       return;
     }
     const lastA = [...msgs].reverse().find((m) => m.role === "assistant");
     const html = lastA ? extractHtmlBlock(lastA.content) : null;
-    setPreviewForActive(html ?? null);
+    setPreviewHtmlState(html ?? null);
+    writeSavedPreview(id, html ?? null);
   };
 
   const newChat = async () => {
