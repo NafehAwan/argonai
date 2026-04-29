@@ -660,3 +660,34 @@ function groupByDate(items: Conversation[]) {
     { label: "Earlier", items: earlier },
   ].filter((g) => g.items.length > 0);
 }
+
+// --- Per-project preview persistence (localStorage) ---
+const PREVIEW_KEY = (id: string) => `helium:preview:${id}`;
+
+function readSavedPreview(id: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(PREVIEW_KEY(id));
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedPreview(id: string, html: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (html) window.localStorage.setItem(PREVIEW_KEY(id), html);
+    else window.localStorage.removeItem(PREVIEW_KEY(id));
+  } catch {
+    /* quota / disabled — ignore */
+  }
+}
+
+function clearSavedPreview(id: string) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(PREVIEW_KEY(id));
+  } catch {
+    /* ignore */
+  }
+}
