@@ -97,12 +97,12 @@ function AppPage() {
     // Restore preview: prefer per-project saved selection, else last assistant HTML
     const saved = readSavedPreview(id);
     if (saved) {
-      setPreviewHtml(saved);
+      setPreviewForActive(saved);
       return;
     }
     const lastA = [...msgs].reverse().find((m) => m.role === "assistant");
     const html = lastA ? extractHtmlBlock(lastA.content) : null;
-    setPreviewHtml(html ?? null);
+    setPreviewForActive(html ?? null);
   };
 
   const newChat = async () => {
@@ -116,7 +116,7 @@ function AppPage() {
     setConversations((c) => [data as Conversation, ...c]);
     setActiveId(data.id);
     setMessages([]);
-    setPreviewHtml(null);
+    setPreviewForActive(null);
   };
 
   const deleteChat = async (id: string) => {
@@ -270,7 +270,7 @@ function AppPage() {
       );
 
       const html = extractHtmlBlock(acc);
-      if (html) setPreviewHtml(html);
+      if (html) setPreviewForActive(html);
     } catch (e: any) {
       toast.error(e.message ?? "Chat failed");
       setMessages((m) => m.filter((x) => x.id !== assistantId));
@@ -396,7 +396,7 @@ function AppPage() {
                     key={m.id}
                     message={m}
                     showTimestamp={shouldShowTimestamp(messages, i)}
-                    onOpenPreview={(html) => setPreviewHtml(html)}
+                    onOpenPreview={(html) => setPreviewForActive(html)}
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
@@ -442,14 +442,14 @@ function AppPage() {
 
           {previewHtml && (
             <div className="hidden w-[44%] shrink-0 border-l p-3 lg:block">
-              <PreviewPane html={previewHtml} onClose={() => setPreviewHtml(null)} />
+              <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
             </div>
           )}
         </div>
 
         {previewHtml && (
           <div className="fixed inset-0 z-40 bg-black/40 p-3 backdrop-blur lg:hidden">
-            <PreviewPane html={previewHtml} onClose={() => setPreviewHtml(null)} />
+            <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
           </div>
         )}
       </main>
