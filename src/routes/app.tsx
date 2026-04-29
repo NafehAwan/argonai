@@ -87,15 +87,18 @@ function AppPage() {
       .order("created_at", { ascending: true });
     setHistoryLoading(false);
     if (error) return toast.error(error.message);
-    setMessages((data ?? []) as Message[]);
-    // Auto-restore preview if last assistant message has HTML
-    const lastA = [...(data ?? [])].reverse().find((m: any) => m.role === "assistant");
-    if (lastA) {
-      const html = extractHtmlBlock(lastA.content);
-      setPreviewHtml(html ?? null);
-    } else {
-      setPreviewHtml(null);
+    const msgs = (data ?? []) as Message[];
+    setMessages(msgs);
+
+    // Restore preview: prefer per-project saved selection, else last assistant HTML
+    const saved = readSavedPreview(id);
+    if (saved) {
+      setPreviewHtml(saved);
+      return;
     }
+    const lastA = [...msgs].reverse().find((m) => m.role === "assistant");
+    const html = lastA ? extractHtmlBlock(lastA.content) : null;
+    setPreviewHtml(html ?? null);
   };
 
   const newChat = async () => {
