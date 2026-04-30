@@ -9,14 +9,20 @@ Deno.serve(async (req) => {
 
   try {
     const { messages, model } = await req.json();
-    const ALLOWED = new Set([
+    const FREE = new Set([
       "google/gemini-2.5-flash-lite",
       "google/gemini-2.5-flash",
+    ]);
+    // Pro-only models — silently downgrade for now (no Pro subscription yet)
+    const PRO = new Set([
       "google/gemini-2.5-pro",
       "openai/gpt-5-mini",
       "openai/gpt-5",
     ]);
-    const chosenModel = ALLOWED.has(model) ? model : "google/gemini-2.5-flash";
+    const isPro = false; // TODO: derive from user subscription
+    let chosenModel = "google/gemini-2.5-flash";
+    if (FREE.has(model)) chosenModel = model;
+    else if (PRO.has(model) && isPro) chosenModel = model;
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       return new Response(JSON.stringify({ error: "Missing LOVABLE_API_KEY" }), {
