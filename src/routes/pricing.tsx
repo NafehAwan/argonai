@@ -113,7 +113,7 @@ function PricingPage() {
             </ul>
             <Link
               to={user ? "/app" : "/auth"}
-              className="mt-7 inline-flex w-full items-center justify-center rounded-xl border bg-white/70 px-4 py-2.5 text-sm font-medium hover:bg-white"
+              className="mt-7 inline-flex w-full items-center justify-center rounded-xl border bg-white/70 px-4 py-2.5 text-sm font-medium hover:bg-white btn-press"
             >
               {user ? "Go to workspace" : "Get started free"}
             </Link>
@@ -162,7 +162,7 @@ function PricingPage() {
                   />
                   <button
                     disabled={joining}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow transition hover:bg-white/90 disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow transition hover:bg-white/90 btn-press disabled:opacity-60"
                   >
                     {joining ? <Loader2 className="h-4 w-4 animate-spin" /> : "Join the waitlist"}
                   </button>
