@@ -159,7 +159,7 @@ function Landing() {
             <div className="relative aspect-video w-full rounded-[calc(2rem-4px)] bg-gradient-to-br from-violet-200 via-pink-200 to-blue-200">
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
                 <button
-                  className="group grid h-20 w-20 place-items-center rounded-full bg-white/90 shadow-helium transition hover:scale-105"
+                  className="group grid h-20 w-20 place-items-center rounded-full bg-white/90 shadow-helium transition btn-press"
                   aria-label="Play demo"
                 >
                   <Play className="ml-1 h-8 w-8 fill-foreground text-foreground transition group-hover:scale-110" />
@@ -231,7 +231,7 @@ function Landing() {
               </p>
               <Link
                 to="/auth"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-helium px-6 py-3 text-base font-medium text-white shadow-helium transition hover:opacity-95"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-helium px-6 py-3 text-base font-medium text-white shadow-helium btn-press"
               >
                 Start building free <ArrowRight className="h-4 w-4" />
               </Link>
