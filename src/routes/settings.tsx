@@ -8,7 +8,7 @@ import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "Settings — Helium AI" }] }),
+  head: () => ({ meta: [{ title: "Settings — ArgonAI" }] }),
   component: SettingsPage,
 });
 
@@ -118,7 +118,7 @@ function SettingsPage() {
             <section className="glass rounded-3xl p-6">
               <h2 className="text-lg font-semibold tracking-tight">Your profile</h2>
               <p className="mt-1 text-sm text-foreground/60">
-                How you appear inside Helium AI.
+                How you appear inside ArgonAI.
               </p>
 
               <div className="mt-6 flex items-center gap-4">

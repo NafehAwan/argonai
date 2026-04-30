@@ -17,6 +17,10 @@ import {
   Copy,
   Settings,
   Crown,
+  Zap,
+  Brain,
+  Sparkle,
+  ChevronDown,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,7 +31,7 @@ import { toast } from "sonner";
 import { PreviewPane, extractHtmlBlock } from "@/components/PreviewPane";
 
 export const Route = createFileRoute("/app")({
-  head: () => ({ meta: [{ title: "Helium AI — Workspace" }] }),
+  head: () => ({ meta: [{ title: "ArgonAI — Workspace" }] }),
   component: AppPage,
 });
 
@@ -62,6 +66,13 @@ function AppPage() {
   const [renameValue, setRenameValue] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [model, setModel] = useState<string>(() => {
+    if (typeof window === "undefined") return "google/gemini-2.5-flash";
+    return window.localStorage.getItem("argon:model") || "google/gemini-2.5-flash";
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") window.localStorage.setItem("argon:model", model);
+  }, [model]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -201,7 +212,7 @@ function AppPage() {
           "Content-Type": "application/json",
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, model }),
         signal: controller.signal,
       });
 
@@ -375,7 +386,7 @@ function AppPage() {
             <Sparkles className="h-4 w-4 text-white" />
           </div>
           <span className="text-sm font-semibold tracking-tight">
-            Helium <span className="text-helium">AI</span>
+            <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </div>
         <div className="px-3">
@@ -513,7 +524,7 @@ function AppPage() {
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
-                  <div className="text-xs text-foreground/50">Helium is thinking…</div>
+                  <div className="text-xs text-foreground/50">Argon is thinking…</div>
                 )}
               </div>
             </div>
@@ -554,9 +565,12 @@ function AppPage() {
                     </button>
                   )}
                 </div>
-                <p className="mt-2 text-center text-[11px] text-foreground/50">
-                  Helium AI can make mistakes. Always review generated code.
-                </p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <ModelPicker value={model} onChange={setModel} disabled={sending} />
+                  <p className="text-[11px] text-foreground/50">
+                    ArgonAI can make mistakes. Always review generated code.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -691,6 +705,75 @@ function EmptyState({ onPick }: { onPick: (p: string) => void }) {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+const MODELS = [
+  { id: "google/gemini-2.5-flash-lite", label: "Fast", desc: "Quickest, lightest", icon: Zap },
+  { id: "google/gemini-2.5-flash", label: "Balanced", desc: "Default — good for most", icon: Sparkle },
+  { id: "google/gemini-2.5-pro", label: "Smart", desc: "Deeper reasoning", icon: Brain },
+  { id: "openai/gpt-5-mini", label: "GPT-5 mini", desc: "OpenAI fast tier", icon: Sparkle },
+  { id: "openai/gpt-5", label: "GPT-5", desc: "OpenAI top tier", icon: Crown },
+];
+
+function ModelPicker({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = MODELS.find((m) => m.id === value) ?? MODELS[1];
+  const Icon = current.icon;
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        disabled={disabled}
+        className="flex items-center gap-1.5 rounded-full border bg-white/70 px-2.5 py-1 text-[11px] font-medium text-foreground/70 transition hover:bg-white disabled:opacity-50"
+      >
+        <Icon className="h-3 w-3 text-helium" />
+        {current.label}
+        <ChevronDown className="h-3 w-3 opacity-60" />
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border bg-white shadow-helium">
+            <div className="border-b px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+              Choose a model
+            </div>
+            {MODELS.map((m) => {
+              const MIcon = m.icon;
+              const active = m.id === value;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => {
+                    onChange(m.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-muted ${
+                    active ? "bg-accent/60" : ""
+                  }`}
+                >
+                  <MIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-helium" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold">{m.label}</div>
+                    <div className="text-[10px] text-foreground/60">{m.desc}</div>
+                  </div>
+                  {active && <Check className="mt-0.5 h-3.5 w-3.5 text-helium" />}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }
