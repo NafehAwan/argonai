@@ -375,7 +375,7 @@ function AppPage() {
             <Sparkles className="h-4 w-4 text-white" />
           </div>
           <span className="text-sm font-semibold tracking-tight">
-            Argon <span className="text-helium">AI</span>
+            <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </div>
         <div className="px-3">

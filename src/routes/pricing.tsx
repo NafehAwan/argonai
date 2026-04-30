@@ -67,7 +67,7 @@ function PricingPage() {
             <Sparkles className="h-5 w-5 text-white" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            Argon <span className="text-helium">AI</span>
+            <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </Link>
         <Link

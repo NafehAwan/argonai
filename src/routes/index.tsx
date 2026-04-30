@@ -34,7 +34,7 @@ const TESTIMONIALS = [
     name: "Sam K.",
     role: "Hackathon enjoyer",
     quote:
-      "Won a hackathon with a Argon-built dashboard. Judges thought we had a designer on the team.",
+      "Won a hackathon with an Argon-built dashboard. Judges thought we had a designer on the team.",
   },
 ];
 
@@ -47,7 +47,7 @@ function Landing() {
             <Sparkles className="h-5 w-5 text-white" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            Argon <span className="text-helium">AI</span>
+            <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </div>
         <nav className="flex items-center gap-2">
