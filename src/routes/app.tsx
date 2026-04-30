@@ -17,6 +17,10 @@ import {
   Copy,
   Settings,
   Crown,
+  Zap,
+  Brain,
+  Sparkle,
+  ChevronDown,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,6 +66,13 @@ function AppPage() {
   const [renameValue, setRenameValue] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [model, setModel] = useState<string>(() => {
+    if (typeof window === "undefined") return "google/gemini-2.5-flash";
+    return window.localStorage.getItem("argon:model") || "google/gemini-2.5-flash";
+  });
+  useEffect(() => {
+    if (typeof window !== "undefined") window.localStorage.setItem("argon:model", model);
+  }, [model]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -201,7 +212,7 @@ function AppPage() {
           "Content-Type": "application/json",
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, model }),
         signal: controller.signal,
       });
 
