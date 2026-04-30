@@ -565,9 +565,12 @@ function AppPage() {
                     </button>
                   )}
                 </div>
-                <p className="mt-2 text-center text-[11px] text-foreground/50">
-                  ArgonAI can make mistakes. Always review generated code.
-                </p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <ModelPicker value={model} onChange={setModel} disabled={sending} />
+                  <p className="text-[11px] text-foreground/50">
+                    ArgonAI can make mistakes. Always review generated code.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
