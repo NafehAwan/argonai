@@ -90,7 +90,7 @@ function AuthPage() {
           <p className="mt-1 text-sm text-foreground/70">
             {showEmail
               ? "Use your email and password."
-              : "Sign in to start building beautiful apps."}
+              : "Sign in to start building beautiful websites."}
           </p>
 
           <div className="mt-6 space-y-2">

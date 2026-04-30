@@ -4,14 +4,14 @@ import { Sparkles, Wand2, Layout, MessageSquare, ArrowRight, Play, Star } from "
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ArgonAI — Build apps and websites by chatting" },
+      { title: "ArgonAI — Build websites by chatting" },
       {
         name: "description",
         content:
-          "ArgonAI is your playful AI co-pilot for designing apps, websites, and UI. Chat, preview, and ship — instantly.",
+          "ArgonAI is your playful AI co-pilot for designing beautiful websites and UI. Chat, preview, and ship — instantly.",
       },
       { property: "og:title", content: "ArgonAI — Build by chatting" },
-      { property: "og:description", content: "Your AI co-pilot for apps, websites and beautiful UI." },
+      { property: "og:description", content: "Your AI co-pilot for websites and beautiful UI." },
     ],
   }),
   component: Landing,
@@ -78,7 +78,7 @@ function Landing() {
             <span className="h-1.5 w-1.5 rounded-full bg-helium" /> Lighter than air. Faster than code.
           </span>
           <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
-            Build apps & sites
+            Build websites
             <br />
             by <span className="text-helium">chatting.</span>
           </h1>
