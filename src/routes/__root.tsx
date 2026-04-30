@@ -38,8 +38,8 @@ export const Route = createRootRoute({
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "ArgonAI — Build websites by chatting" },
       { name: "twitter:description", content: "Your playful AI co-pilot for designing beautiful websites and UI." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3eafa9ee-10b8-4c3f-9546-eab810956ced" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3eafa9ee-10b8-4c3f-9546-eab810956ced" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/b72fbd89-9a4d-4123-9710-1e57180dcb83" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/b72fbd89-9a4d-4123-9710-1e57180dcb83" },
     ],
     links: [
       {
