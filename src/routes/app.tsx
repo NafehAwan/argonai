@@ -382,9 +382,7 @@ function AppPage() {
       {/* Sidebar */}
       <aside className="hidden w-72 shrink-0 flex-col border-r bg-white/60 backdrop-blur md:flex">
         <div className="flex items-center gap-2 px-4 py-4">
-          <div className="grid h-8 w-8 place-items-center rounded-xl bg-helium shadow-helium">
-            <Sparkles className="h-4 w-4 text-white" />
-          </div>
+          <Logo size={28} className="animate-float" />
           <span className="text-sm font-semibold tracking-tight">
             <span>Argon<span className="text-helium">AI</span></span>
           </span>
