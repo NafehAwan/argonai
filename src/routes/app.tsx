@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { PreviewPane, extractHtmlBlock } from "@/components/PreviewPane";
 
 export const Route = createFileRoute("/app")({
-  head: () => ({ meta: [{ title: "Helium AI — Workspace" }] }),
+  head: () => ({ meta: [{ title: "ArgonAI — Workspace" }] }),
   component: AppPage,
 });
 
@@ -375,7 +375,7 @@ function AppPage() {
             <Sparkles className="h-4 w-4 text-white" />
           </div>
           <span className="text-sm font-semibold tracking-tight">
-            Helium <span className="text-helium">AI</span>
+            Argon <span className="text-helium">AI</span>
           </span>
         </div>
         <div className="px-3">
@@ -513,7 +513,7 @@ function AppPage() {
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
-                  <div className="text-xs text-foreground/50">Helium is thinking…</div>
+                  <div className="text-xs text-foreground/50">Argon is thinking…</div>
                 )}
               </div>
             </div>
@@ -555,7 +555,7 @@ function AppPage() {
                   )}
                 </div>
                 <p className="mt-2 text-center text-[11px] text-foreground/50">
-                  Helium AI can make mistakes. Always review generated code.
+                  ArgonAI can make mistakes. Always review generated code.
                 </p>
               </div>
             </div>

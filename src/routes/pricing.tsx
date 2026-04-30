@@ -8,10 +8,10 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — Helium AI" },
+      { title: "Pricing — ArgonAI" },
       {
         name: "description",
-        content: "Helium AI is free to start. Upgrade to Pro for faster models, unlimited projects and shareable previews.",
+        content: "ArgonAI is free to start. Upgrade to Pro for faster models, unlimited projects and shareable previews.",
       },
     ],
   }),
@@ -67,7 +67,7 @@ function PricingPage() {
             <Sparkles className="h-5 w-5 text-white" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            Helium <span className="text-helium">AI</span>
+            Argon <span className="text-helium">AI</span>
           </span>
         </Link>
         <Link
