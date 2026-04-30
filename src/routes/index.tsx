@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Sparkles, Wand2, Layout, MessageSquare, ArrowRight, Play, Star } from "lucide-react";
+import { Wand2, Layout, MessageSquare, ArrowRight, Play, Star } from "lucide-react";
+import { Logo } from "@/components/Logo";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,36 +41,46 @@ const TESTIMONIALS = [
 ];
 
 function Landing() {
+  const { user, loading } = useAuth();
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <div className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-2xl bg-helium shadow-helium">
-            <Sparkles className="h-5 w-5 text-white" />
-          </div>
+        <Link to="/" className="flex items-center gap-2 btn-press">
+          <Logo size={36} className="animate-float" />
           <span className="text-lg font-semibold tracking-tight">
             <span>Argon<span className="text-helium">AI</span></span>
           </span>
-        </div>
+        </Link>
         <nav className="flex items-center gap-2">
           <Link
             to="/pricing"
-            className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground/80 hover:text-foreground sm:inline-block"
+            className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground/80 hover:text-foreground sm:inline-block btn-press"
           >
             Pricing
           </Link>
-          <Link
-            to="/auth"
-            className="rounded-full px-4 py-2 text-sm font-medium text-foreground/80 hover:text-foreground"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/auth"
-            className="group inline-flex items-center gap-1.5 rounded-full bg-helium px-4 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95"
-          >
-            Get started <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-          </Link>
+          {loading ? null : user ? (
+            <Link
+              to="/app"
+              className="group inline-flex items-center gap-1.5 rounded-full bg-helium px-4 py-2 text-sm font-medium text-white shadow-helium btn-press"
+            >
+              Open workspace <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/auth"
+                className="rounded-full px-4 py-2 text-sm font-medium text-foreground/80 hover:text-foreground btn-press"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/auth"
+                className="group inline-flex items-center gap-1.5 rounded-full bg-helium px-4 py-2 text-sm font-medium text-white shadow-helium btn-press"
+              >
+                Get started <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              </Link>
+            </>
+          )}
         </nav>
       </header>
 
@@ -88,14 +100,14 @@ function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
-              to="/auth"
-              className="inline-flex items-center gap-2 rounded-full bg-helium px-6 py-3 text-base font-medium text-white shadow-helium transition hover:opacity-95"
+              to={user ? "/app" : "/auth"}
+              className="inline-flex items-center gap-2 rounded-full bg-helium px-6 py-3 text-base font-medium text-white shadow-helium btn-press"
             >
-              Start building free <ArrowRight className="h-4 w-4" />
+              {user ? "Open workspace" : "Start building free"} <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-2 rounded-full border bg-white/70 px-6 py-3 text-base font-medium text-foreground backdrop-blur hover:bg-white"
+              className="inline-flex items-center gap-2 rounded-full border bg-white/70 px-6 py-3 text-base font-medium text-foreground backdrop-blur hover:bg-white btn-press"
             >
               See pricing
             </Link>
