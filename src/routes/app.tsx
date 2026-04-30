@@ -29,6 +29,7 @@ import { useProfile } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
 import { PreviewPane, extractHtmlBlock } from "@/components/PreviewPane";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
   head: () => ({ meta: [{ title: "ArgonAI — Workspace" }] }),
@@ -382,9 +383,7 @@ function AppPage() {
       {/* Sidebar */}
       <aside className="hidden w-72 shrink-0 flex-col border-r bg-white/60 backdrop-blur md:flex">
         <div className="flex items-center gap-2 px-4 py-4">
-          <div className="grid h-8 w-8 place-items-center rounded-xl bg-helium shadow-helium">
-            <Sparkles className="h-4 w-4 text-white" />
-          </div>
+          <Logo size={28} className="animate-float" />
           <span className="text-sm font-semibold tracking-tight">
             <span>Argon<span className="text-helium">AI</span></span>
           </span>
@@ -392,7 +391,7 @@ function AppPage() {
         <div className="px-3">
           <button
             onClick={newChat}
-            className="flex w-full items-center gap-2 rounded-xl bg-helium px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95"
+            className="flex w-full items-center gap-2 rounded-xl bg-helium px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95 btn-press"
           >
             <Plus className="h-4 w-4" /> New project
           </button>
@@ -548,7 +547,7 @@ function AppPage() {
                   {sending ? (
                     <button
                       onClick={stop}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-foreground/90 text-white transition hover:bg-foreground"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-foreground/90 text-white transition hover:bg-foreground btn-press"
                       title="Stop generating"
                       aria-label="Stop generating"
                     >
@@ -558,7 +557,7 @@ function AppPage() {
                     <button
                       onClick={send}
                       disabled={!input.trim()}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 disabled:opacity-50"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 btn-press disabled:opacity-50"
                       aria-label="Send message"
                     >
                       <Send className="h-4 w-4" />
@@ -710,11 +709,11 @@ function EmptyState({ onPick }: { onPick: (p: string) => void }) {
 }
 
 const MODELS = [
-  { id: "google/gemini-2.5-flash-lite", label: "Fast", desc: "Quickest, lightest", icon: Zap },
-  { id: "google/gemini-2.5-flash", label: "Balanced", desc: "Default — good for most", icon: Sparkle },
-  { id: "google/gemini-2.5-pro", label: "Smart", desc: "Deeper reasoning", icon: Brain },
-  { id: "openai/gpt-5-mini", label: "GPT-5 mini", desc: "OpenAI fast tier", icon: Sparkle },
-  { id: "openai/gpt-5", label: "GPT-5", desc: "OpenAI top tier", icon: Crown },
+  { id: "google/gemini-2.5-flash-lite", label: "Fast", desc: "Quickest, lightest", icon: Zap, pro: false },
+  { id: "google/gemini-2.5-flash", label: "Balanced", desc: "Default — good for most", icon: Sparkle, pro: false },
+  { id: "google/gemini-2.5-pro", label: "Smart", desc: "Deeper reasoning", icon: Brain, pro: true },
+  { id: "openai/gpt-5-mini", label: "GPT-5 mini", desc: "OpenAI fast tier", icon: Sparkle, pro: true },
+  { id: "openai/gpt-5", label: "GPT-5", desc: "OpenAI top tier", icon: Crown, pro: true },
 ];
 
 function ModelPicker({
@@ -727,7 +726,10 @@ function ModelPicker({
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const current = MODELS.find((m) => m.id === value) ?? MODELS[1];
+  // Treat all users as free for now (no Pro subscription system yet)
+  const isPro = false;
+  const fallback = MODELS.find((m) => m.id === value) ?? MODELS[1];
+  const current = !isPro && fallback.pro ? MODELS[1] : fallback;
   const Icon = current.icon;
   return (
     <div className="relative">
@@ -735,7 +737,7 @@ function ModelPicker({
         type="button"
         onClick={() => setOpen((o) => !o)}
         disabled={disabled}
-        className="flex items-center gap-1.5 rounded-full border bg-white/70 px-2.5 py-1 text-[11px] font-medium text-foreground/70 transition hover:bg-white disabled:opacity-50"
+        className="flex items-center gap-1.5 rounded-full border bg-white/70 px-2.5 py-1 text-[11px] font-medium text-foreground/70 transition hover:bg-white disabled:opacity-50 btn-press"
       >
         <Icon className="h-3 w-3 text-helium" />
         {current.label}
@@ -744,28 +746,43 @@ function ModelPicker({
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute bottom-full left-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border bg-white shadow-helium">
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-72 overflow-hidden rounded-2xl border bg-white shadow-helium">
             <div className="border-b px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
               Choose a model
             </div>
             {MODELS.map((m) => {
               const MIcon = m.icon;
-              const active = m.id === value;
+              const active = m.id === value && (!m.pro || isPro);
+              const locked = m.pro && !isPro;
               return (
                 <button
                   key={m.id}
                   onClick={() => {
+                    if (locked) {
+                      setOpen(false);
+                      window.location.href = "/pricing";
+                      return;
+                    }
                     onChange(m.id);
                     setOpen(false);
                   }}
                   className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-muted ${
                     active ? "bg-accent/60" : ""
-                  }`}
+                  } ${locked ? "opacity-80" : ""}`}
                 >
                   <MIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-helium" />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold">{m.label}</div>
-                    <div className="text-[10px] text-foreground/60">{m.desc}</div>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold">
+                      {m.label}
+                      {locked && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                          <Crown className="h-2 w-2" /> Pro
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-foreground/60">
+                      {locked ? "Upgrade to unlock — " : ""}{m.desc}
+                    </div>
                   </div>
                   {active && <Check className="mt-0.5 h-3.5 w-3.5 text-helium" />}
                 </button>

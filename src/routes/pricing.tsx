@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, Sparkles, Check, Crown, Loader2 } from "lucide-react";
+import { ArrowLeft, Check, Crown, Loader2 } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
@@ -62,17 +63,15 @@ function PricingPage() {
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-2xl bg-helium shadow-helium">
-            <Sparkles className="h-5 w-5 text-white" />
-          </div>
+        <Link to="/" className="flex items-center gap-2 btn-press">
+          <Logo size={36} className="animate-float" />
           <span className="text-lg font-semibold tracking-tight">
             <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </Link>
         <Link
           to={user ? "/app" : "/auth"}
-          className="inline-flex items-center gap-1.5 rounded-full border bg-white/70 px-4 py-2 text-sm font-medium text-foreground hover:bg-white"
+          className="inline-flex items-center gap-1.5 rounded-full border bg-white/70 px-4 py-2 text-sm font-medium text-foreground hover:bg-white btn-press"
         >
           <ArrowLeft className="h-4 w-4" /> {user ? "Back to workspace" : "Sign in"}
         </Link>
@@ -114,16 +113,16 @@ function PricingPage() {
             </ul>
             <Link
               to={user ? "/app" : "/auth"}
-              className="mt-7 inline-flex w-full items-center justify-center rounded-xl border bg-white/70 px-4 py-2.5 text-sm font-medium hover:bg-white"
+              className="mt-7 inline-flex w-full items-center justify-center rounded-xl border bg-white/70 px-4 py-2.5 text-sm font-medium hover:bg-white btn-press"
             >
               {user ? "Go to workspace" : "Get started free"}
             </Link>
           </div>
 
           {/* Pro */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-500 via-violet-500 to-indigo-500 p-7 text-white shadow-helium">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/20 blur-3xl" />
-            <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-violet-950 to-indigo-950 p-7 text-white shadow-helium ring-1 ring-white/10">
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-fuchsia-500/40 blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-indigo-500/40 blur-3xl" />
             <div className="relative">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/80">
                 <Crown className="h-3.5 w-3.5" /> Pro
@@ -163,7 +162,7 @@ function PricingPage() {
                   />
                   <button
                     disabled={joining}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow transition hover:bg-white/90 disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow transition hover:bg-white/90 btn-press disabled:opacity-60"
                   >
                     {joining ? <Loader2 className="h-4 w-4 animate-spin" /> : "Join the waitlist"}
                   </button>
