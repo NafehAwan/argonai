@@ -709,6 +709,75 @@ function EmptyState({ onPick }: { onPick: (p: string) => void }) {
   );
 }
 
+const MODELS = [
+  { id: "google/gemini-2.5-flash-lite", label: "Fast", desc: "Quickest, lightest", icon: Zap },
+  { id: "google/gemini-2.5-flash", label: "Balanced", desc: "Default — good for most", icon: Sparkle },
+  { id: "google/gemini-2.5-pro", label: "Smart", desc: "Deeper reasoning", icon: Brain },
+  { id: "openai/gpt-5-mini", label: "GPT-5 mini", desc: "OpenAI fast tier", icon: Sparkle },
+  { id: "openai/gpt-5", label: "GPT-5", desc: "OpenAI top tier", icon: Crown },
+];
+
+function ModelPicker({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = MODELS.find((m) => m.id === value) ?? MODELS[1];
+  const Icon = current.icon;
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        disabled={disabled}
+        className="flex items-center gap-1.5 rounded-full border bg-white/70 px-2.5 py-1 text-[11px] font-medium text-foreground/70 transition hover:bg-white disabled:opacity-50"
+      >
+        <Icon className="h-3 w-3 text-helium" />
+        {current.label}
+        <ChevronDown className="h-3 w-3 opacity-60" />
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-64 overflow-hidden rounded-2xl border bg-white shadow-helium">
+            <div className="border-b px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+              Choose a model
+            </div>
+            {MODELS.map((m) => {
+              const MIcon = m.icon;
+              const active = m.id === value;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => {
+                    onChange(m.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-muted ${
+                    active ? "bg-accent/60" : ""
+                  }`}
+                >
+                  <MIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-helium" />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold">{m.label}</div>
+                    <div className="text-[10px] text-foreground/60">{m.desc}</div>
+                  </div>
+                  {active && <Check className="mt-0.5 h-3.5 w-3.5 text-helium" />}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function MessageBubble({
   message,
   showTimestamp,
