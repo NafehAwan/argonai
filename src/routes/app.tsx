@@ -29,6 +29,7 @@ import { useProfile } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
 import { PreviewPane, extractHtmlBlock } from "@/components/PreviewPane";
+import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
   head: () => ({ meta: [{ title: "ArgonAI — Workspace" }] }),
