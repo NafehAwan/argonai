@@ -63,17 +63,15 @@ function PricingPage() {
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-2xl bg-helium shadow-helium">
-            <Sparkles className="h-5 w-5 text-white" />
-          </div>
+        <Link to="/" className="flex items-center gap-2 btn-press">
+          <Logo size={36} className="animate-float" />
           <span className="text-lg font-semibold tracking-tight">
             <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </Link>
         <Link
           to={user ? "/app" : "/auth"}
-          className="inline-flex items-center gap-1.5 rounded-full border bg-white/70 px-4 py-2 text-sm font-medium text-foreground hover:bg-white"
+          className="inline-flex items-center gap-1.5 rounded-full border bg-white/70 px-4 py-2 text-sm font-medium text-foreground hover:bg-white btn-press"
         >
           <ArrowLeft className="h-4 w-4" /> {user ? "Back to workspace" : "Sign in"}
         </Link>
