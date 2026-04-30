@@ -120,9 +120,9 @@ function PricingPage() {
           </div>
 
           {/* Pro */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-500 via-violet-500 to-indigo-500 p-7 text-white shadow-helium">
-            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/20 blur-3xl" />
-            <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-violet-950 to-indigo-950 p-7 text-white shadow-helium ring-1 ring-white/10">
+            <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-fuchsia-500/40 blur-3xl" />
+            <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-indigo-500/40 blur-3xl" />
             <div className="relative">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/80">
                 <Crown className="h-3.5 w-3.5" /> Pro
