@@ -391,7 +391,7 @@ function AppPage() {
         <div className="px-3">
           <button
             onClick={newChat}
-            className="flex w-full items-center gap-2 rounded-xl bg-helium px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95"
+            className="flex w-full items-center gap-2 rounded-xl bg-helium px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95 btn-press"
           >
             <Plus className="h-4 w-4" /> New project
           </button>
@@ -547,7 +547,7 @@ function AppPage() {
                   {sending ? (
                     <button
                       onClick={stop}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-foreground/90 text-white transition hover:bg-foreground"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-foreground/90 text-white transition hover:bg-foreground btn-press"
                       title="Stop generating"
                       aria-label="Stop generating"
                     >
@@ -557,7 +557,7 @@ function AppPage() {
                     <button
                       onClick={send}
                       disabled={!input.trim()}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 disabled:opacity-50"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 btn-press disabled:opacity-50"
                       aria-label="Send message"
                     >
                       <Send className="h-4 w-4" />
