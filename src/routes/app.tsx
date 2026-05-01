@@ -575,7 +575,7 @@ function AppPage() {
           </div>
 
           {previewHtml && (
-            <div className="hidden w-[44%] shrink-0 border-l p-3 lg:block">
+            <div className="hidden w-[44%] shrink-0 border-l border-white/5 p-3 lg:block">
               <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
             </div>
           )}
