@@ -523,14 +523,14 @@ function AppPage() {
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
-                  <div className="text-xs text-foreground/50">Argon is thinking…</div>
+                  <div className="text-xs text-slate-400">Argon is thinking…</div>
                 )}
               </div>
             </div>
 
-            <div className="border-t bg-white/60 p-3 backdrop-blur md:p-4">
+            <div className="border-t border-white/5 bg-slate-950/60 p-3 backdrop-blur md:p-4">
               <div className="mx-auto max-w-2xl">
-                <div className="flex items-end gap-2 rounded-2xl border bg-white p-2 shadow-sm focus-within:ring-2 focus-within:ring-primary/30">
+                <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2 shadow-sm focus-within:ring-2 focus-within:ring-fuchsia-500/40">
                   <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -540,14 +540,14 @@ function AppPage() {
                         send();
                       }
                     }}
-                    placeholder="Describe an app, a landing page, a UI..."
+                    placeholder="Describe a website, a landing page, a UI..."
                     rows={1}
-                    className="max-h-40 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
+                    className="max-h-40 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none"
                   />
                   {sending ? (
                     <button
                       onClick={stop}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-foreground/90 text-white transition hover:bg-foreground btn-press"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-white text-slate-900 transition hover:bg-slate-200 btn-press"
                       title="Stop generating"
                       aria-label="Stop generating"
                     >
@@ -557,7 +557,7 @@ function AppPage() {
                     <button
                       onClick={send}
                       disabled={!input.trim()}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 btn-press disabled:opacity-50"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white shadow-helium transition hover:opacity-95 btn-press disabled:opacity-40"
                       aria-label="Send message"
                     >
                       <Send className="h-4 w-4" />
@@ -566,7 +566,7 @@ function AppPage() {
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <ModelPicker value={model} onChange={setModel} disabled={sending} />
-                  <p className="text-[11px] text-foreground/50">
+                  <p className="text-[11px] text-slate-500">
                     ArgonAI can make mistakes. Always review generated code.
                   </p>
                 </div>
