@@ -379,32 +379,32 @@ function AppPage() {
   })();
 
   return (
-    <div className="flex h-screen w-full overflow-hidden">
+    <div className="flex h-screen w-full overflow-hidden bg-slate-950 text-slate-100">
       {/* Sidebar */}
-      <aside className="hidden w-72 shrink-0 flex-col border-r bg-white/60 backdrop-blur md:flex">
+      <aside className="hidden w-72 shrink-0 flex-col border-r border-white/5 bg-slate-950/80 backdrop-blur md:flex">
         <div className="flex items-center gap-2 px-4 py-4">
           <Logo size={28} className="animate-float" />
-          <span className="text-sm font-semibold tracking-tight">
+          <span className="text-sm font-semibold tracking-tight text-white">
             <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </div>
         <div className="px-3">
           <button
             onClick={newChat}
-            className="flex w-full items-center gap-2 rounded-xl bg-helium px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95 btn-press"
+            className="flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 via-violet-500 to-indigo-500 px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95 btn-press"
           >
             <Plus className="h-4 w-4" /> New project
           </button>
         </div>
         <nav className="mt-4 flex-1 space-y-4 overflow-y-auto px-2 pb-3">
           {conversations.length === 0 && (
-            <div className="px-3 py-6 text-center text-xs text-foreground/50">
-              No projects yet. Click <b>New project</b> to start.
+            <div className="px-3 py-6 text-center text-xs text-slate-500">
+              No projects yet. Click <b className="text-slate-300">New project</b> to start.
             </div>
           )}
           {groupedConversations.map((group) => (
             <div key={group.label}>
-              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-foreground/40">
+              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 {group.label}
               </div>
               <div className="space-y-1">
@@ -427,35 +427,35 @@ function AppPage() {
             </div>
           ))}
         </nav>
-        <div className="relative border-t p-3">
+        <div className="relative border-t border-white/5 p-3">
           {accountMenuOpen && (
             <>
               <div
                 className="fixed inset-0 z-10"
                 onClick={() => setAccountMenuOpen(false)}
               />
-              <div className="absolute bottom-full left-3 right-3 z-20 mb-2 overflow-hidden rounded-xl border bg-white shadow-helium">
+              <div className="absolute bottom-full left-3 right-3 z-20 mb-2 overflow-hidden rounded-xl border border-white/10 bg-slate-900 shadow-helium">
                 <Link
                   to="/settings"
                   onClick={() => setAccountMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-slate-200 hover:bg-white/5"
                 >
-                  <Settings className="h-4 w-4 text-foreground/60" /> Settings
+                  <Settings className="h-4 w-4 text-slate-400" /> Settings
                 </Link>
                 <Link
                   to="/pricing"
                   onClick={() => setAccountMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-slate-200 hover:bg-white/5"
                 >
                   <Crown className="h-4 w-4 text-helium" />
                   <span>Upgrade to Pro</span>
-                  <span className="ml-auto rounded-full bg-helium/10 px-1.5 py-0.5 text-[10px] font-semibold text-helium">
+                  <span className="ml-auto rounded-full bg-helium/20 px-1.5 py-0.5 text-[10px] font-semibold text-fuchsia-300">
                     NEW
                   </span>
                 </Link>
                 <button
                   onClick={signOut}
-                  className="flex w-full items-center gap-2 border-t px-3 py-2 text-sm text-foreground/80 hover:bg-muted"
+                  className="flex w-full items-center gap-2 border-t border-white/5 px-3 py-2 text-sm text-slate-300 hover:bg-white/5"
                 >
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
@@ -464,25 +464,25 @@ function AppPage() {
           )}
           <button
             onClick={() => setAccountMenuOpen((o) => !o)}
-            className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-muted"
+            className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-white/5"
           >
             <Avatar src={profile?.avatar_url} name={profile?.display_name} email={user.email} size={32} />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium">{displayName}</div>
-              <div className="truncate text-[11px] text-foreground/50">{user.email}</div>
+              <div className="truncate text-sm font-medium text-slate-100">{displayName}</div>
+              <div className="truncate text-[11px] text-slate-500">{user.email}</div>
             </div>
           </button>
         </div>
       </aside>
 
       {/* Main */}
-      <main className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex items-center justify-between border-b bg-white/40 px-4 py-3 backdrop-blur md:px-6">
+      <main className="flex flex-1 flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+        <div className="flex items-center justify-between border-b border-white/5 bg-slate-950/60 px-4 py-3 backdrop-blur md:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <div className="grid h-7 w-7 place-items-center rounded-lg bg-helium md:hidden">
               <Sparkles className="h-3.5 w-3.5 text-white" />
             </div>
-            <span className="truncate text-sm font-medium text-foreground/80">{activeTitle}</span>
+            <span className="truncate text-sm font-medium text-slate-200">{activeTitle}</span>
           </div>
           <div className="flex items-center gap-2 md:hidden">
             <button
@@ -491,7 +491,7 @@ function AppPage() {
             >
               <Plus className="inline h-3 w-3" /> New
             </button>
-            <Link to="/settings" className="grid h-8 w-8 place-items-center rounded-full hover:bg-muted">
+            <Link to="/settings" className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/5">
               <Avatar src={profile?.avatar_url} name={profile?.display_name} email={user.email} size={28} />
             </Link>
           </div>
@@ -523,14 +523,14 @@ function AppPage() {
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
-                  <div className="text-xs text-foreground/50">Argon is thinking…</div>
+                  <div className="text-xs text-slate-400">Argon is thinking…</div>
                 )}
               </div>
             </div>
 
-            <div className="border-t bg-white/60 p-3 backdrop-blur md:p-4">
+            <div className="border-t border-white/5 bg-slate-950/60 p-3 backdrop-blur md:p-4">
               <div className="mx-auto max-w-2xl">
-                <div className="flex items-end gap-2 rounded-2xl border bg-white p-2 shadow-sm focus-within:ring-2 focus-within:ring-primary/30">
+                <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2 shadow-sm focus-within:ring-2 focus-within:ring-fuchsia-500/40">
                   <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -540,14 +540,14 @@ function AppPage() {
                         send();
                       }
                     }}
-                    placeholder="Describe an app, a landing page, a UI..."
+                    placeholder="Describe a website, a landing page, a UI..."
                     rows={1}
-                    className="max-h-40 flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none"
+                    className="max-h-40 flex-1 resize-none bg-transparent px-2 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none"
                   />
                   {sending ? (
                     <button
                       onClick={stop}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-foreground/90 text-white transition hover:bg-foreground btn-press"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-white text-slate-900 transition hover:bg-slate-200 btn-press"
                       title="Stop generating"
                       aria-label="Stop generating"
                     >
@@ -557,7 +557,7 @@ function AppPage() {
                     <button
                       onClick={send}
                       disabled={!input.trim()}
-                      className="grid h-9 w-9 place-items-center rounded-xl bg-helium text-white shadow-helium transition hover:opacity-95 btn-press disabled:opacity-50"
+                      className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white shadow-helium transition hover:opacity-95 btn-press disabled:opacity-40"
                       aria-label="Send message"
                     >
                       <Send className="h-4 w-4" />
@@ -566,7 +566,7 @@ function AppPage() {
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <ModelPicker value={model} onChange={setModel} disabled={sending} />
-                  <p className="text-[11px] text-foreground/50">
+                  <p className="text-[11px] text-slate-500">
                     ArgonAI can make mistakes. Always review generated code.
                   </p>
                 </div>
@@ -575,7 +575,7 @@ function AppPage() {
           </div>
 
           {previewHtml && (
-            <div className="hidden w-[44%] shrink-0 border-l p-3 lg:block">
+            <div className="hidden w-[44%] shrink-0 border-l border-white/5 p-3 lg:block">
               <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
             </div>
           )}
@@ -616,7 +616,7 @@ function ConversationRow({
 }) {
   if (isRenaming) {
     return (
-      <div className="flex items-center gap-1 rounded-xl bg-accent px-2 py-1.5">
+      <div className="flex items-center gap-1 rounded-xl bg-white/10 px-2 py-1.5">
         <input
           autoFocus
           value={renameValue}
@@ -625,17 +625,17 @@ function ConversationRow({
             if (e.key === "Enter") commitRename();
             if (e.key === "Escape") cancelRename();
           }}
-          className="flex-1 rounded-md border bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+          className="flex-1 rounded-md border border-white/10 bg-slate-900 px-2 py-1 text-sm text-slate-100 outline-none focus:ring-2 focus:ring-fuchsia-500/40"
         />
         <button
           onClick={commitRename}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/60 hover:bg-white"
+          className="grid h-6 w-6 place-items-center rounded text-slate-300 hover:bg-white/10"
         >
           <Check className="h-3.5 w-3.5" />
         </button>
         <button
           onClick={cancelRename}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/60 hover:bg-white"
+          className="grid h-6 w-6 place-items-center rounded text-slate-300 hover:bg-white/10"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -645,7 +645,9 @@ function ConversationRow({
   return (
     <div
       className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 text-sm transition ${
-        active ? "bg-accent text-accent-foreground" : "text-foreground/80 hover:bg-muted"
+        active
+          ? "bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 text-white"
+          : "text-slate-300 hover:bg-white/5"
       }`}
     >
       <button
@@ -660,14 +662,14 @@ function ConversationRow({
       <div className="flex opacity-0 transition group-hover:opacity-100">
         <button
           onClick={onRename}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/50 hover:text-foreground"
+          className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:text-white"
           aria-label="Rename"
         >
           <Pencil className="h-3 w-3" />
         </button>
         <button
           onClick={onDelete}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/50 hover:text-destructive"
+          className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:text-red-400"
           aria-label="Delete"
         >
           <Trash2 className="h-3 w-3" />
@@ -681,24 +683,24 @@ function EmptyState({ onPick }: { onPick: (p: string) => void }) {
   const prompts = [
     "Build a playful landing page for a dog walking startup",
     "Make a pricing page with 3 tiers and a toggle",
-    "Design a cozy todo app with pastel colors",
+    "Design a cozy todo website with pastel colors",
     "Create a portfolio hero section with a gradient",
   ];
   return (
     <div className="py-10 text-center">
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-helium shadow-helium">
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-fuchsia-500 via-violet-500 to-indigo-500 shadow-helium">
         <Sparkles className="h-7 w-7 text-white" />
       </div>
-      <h2 className="mt-5 text-2xl font-semibold tracking-tight">What shall we build today?</h2>
-      <p className="mt-2 text-sm text-foreground/60">
-        Try one of these — or describe anything you want.
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">What shall we build today?</h2>
+      <p className="mt-2 text-sm text-slate-400">
+        Argon will sketch a quick plan, then build it live.
       </p>
       <div className="mx-auto mt-6 grid max-w-xl gap-2 sm:grid-cols-2">
         {prompts.map((p) => (
           <button
             key={p}
             onClick={() => onPick(p)}
-            className="glass rounded-2xl p-3 text-left text-sm text-foreground/80 transition hover:-translate-y-0.5 hover:shadow-helium"
+            className="rounded-2xl border border-white/10 bg-white/5 p-3 text-left text-sm text-slate-200 transition hover:-translate-y-0.5 hover:border-fuchsia-500/40 hover:bg-white/10"
           >
             {p}
           </button>
@@ -737,17 +739,17 @@ function ModelPicker({
         type="button"
         onClick={() => setOpen((o) => !o)}
         disabled={disabled}
-        className="flex items-center gap-1.5 rounded-full border bg-white/70 px-2.5 py-1 text-[11px] font-medium text-foreground/70 transition hover:bg-white disabled:opacity-50 btn-press"
+        className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-white/10 disabled:opacity-50 btn-press"
       >
-        <Icon className="h-3 w-3 text-helium" />
+        <Icon className="h-3 w-3 text-fuchsia-400" />
         {current.label}
         <ChevronDown className="h-3 w-3 opacity-60" />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute bottom-full left-0 z-20 mb-2 w-72 overflow-hidden rounded-2xl border bg-white shadow-helium">
-            <div className="border-b px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-72 overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-helium">
+            <div className="border-b border-white/5 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Choose a model
             </div>
             {MODELS.map((m) => {
@@ -766,13 +768,13 @@ function ModelPicker({
                     onChange(m.id);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-muted ${
-                    active ? "bg-accent/60" : ""
+                  className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-white/5 ${
+                    active ? "bg-white/5" : ""
                   } ${locked ? "opacity-80" : ""}`}
                 >
-                  <MIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-helium" />
+                  <MIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fuchsia-400" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
                       {m.label}
                       {locked && (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
@@ -780,11 +782,11 @@ function ModelPicker({
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-foreground/60">
+                    <div className="text-[10px] text-slate-400">
                       {locked ? "Upgrade to unlock — " : ""}{m.desc}
                     </div>
                   </div>
-                  {active && <Check className="mt-0.5 h-3.5 w-3.5 text-helium" />}
+                  {active && <Check className="mt-0.5 h-3.5 w-3.5 text-fuchsia-400" />}
                 </button>
               );
             })}
@@ -810,6 +812,10 @@ function MessageBubble({
 }) {
   const isUser = message.role === "user";
   const html = !isUser ? extractHtmlBlock(message.content) : null;
+  // Hide raw ```code``` blocks from chat — only show them in the Preview pane
+  const cleanedContent = !isUser
+    ? message.content.replace(/```[\s\S]*?```/g, "").replace(/\n{3,}/g, "\n\n").trim()
+    : message.content;
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -826,22 +832,36 @@ function MessageBubble({
     <div className={`group flex flex-col ${isUser ? "items-end" : "items-start"}`}>
       <div
         className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm shadow-sm ${
-          isUser ? "bg-helium text-white shadow-helium" : "glass text-foreground"
+          isUser
+            ? "bg-helium text-white shadow-helium"
+            : "border border-white/10 bg-slate-900/70 text-slate-100 backdrop-blur"
         }`}
       >
         {isUser ? (
           <div className="whitespace-pre-wrap">{message.content}</div>
         ) : (
           <>
-            <div className="prose-helium">
-              <ReactMarkdown>{message.content || "…"}</ReactMarkdown>
-            </div>
+            {cleanedContent ? (
+              <div className="prose-helium prose-invert">
+                <ReactMarkdown>{cleanedContent}</ReactMarkdown>
+              </div>
+            ) : !html ? (
+              <div className="text-slate-300">…</div>
+            ) : null}
             {html && (
               <button
                 onClick={() => onOpenPreview(html)}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-helium px-3 py-1.5 text-xs font-medium text-white shadow-glow"
+                className="mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-gradient-to-br from-fuchsia-500/15 via-violet-500/15 to-indigo-500/15 p-3 text-left transition hover:from-fuchsia-500/25 hover:via-violet-500/25 hover:to-indigo-500/25"
               >
-                <Eye className="h-3 w-3" /> Open live preview
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white shadow-glow">
+                  <Eye className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-white">Website ready</div>
+                  <div className="truncate text-[11px] text-slate-300">
+                    Tap to open the live preview · {html.length.toLocaleString()} chars
+                  </div>
+                </div>
               </button>
             )}
           </>
