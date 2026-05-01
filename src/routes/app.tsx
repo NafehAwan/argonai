@@ -739,17 +739,17 @@ function ModelPicker({
         type="button"
         onClick={() => setOpen((o) => !o)}
         disabled={disabled}
-        className="flex items-center gap-1.5 rounded-full border bg-white/70 px-2.5 py-1 text-[11px] font-medium text-foreground/70 transition hover:bg-white disabled:opacity-50 btn-press"
+        className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-white/10 disabled:opacity-50 btn-press"
       >
-        <Icon className="h-3 w-3 text-helium" />
+        <Icon className="h-3 w-3 text-fuchsia-400" />
         {current.label}
         <ChevronDown className="h-3 w-3 opacity-60" />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute bottom-full left-0 z-20 mb-2 w-72 overflow-hidden rounded-2xl border bg-white shadow-helium">
-            <div className="border-b px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-foreground/50">
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-72 overflow-hidden rounded-2xl border border-white/10 bg-slate-900 shadow-helium">
+            <div className="border-b border-white/5 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
               Choose a model
             </div>
             {MODELS.map((m) => {
@@ -768,13 +768,13 @@ function ModelPicker({
                     onChange(m.id);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-muted ${
-                    active ? "bg-accent/60" : ""
+                  className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition hover:bg-white/5 ${
+                    active ? "bg-white/5" : ""
                   } ${locked ? "opacity-80" : ""}`}
                 >
-                  <MIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-helium" />
+                  <MIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fuchsia-400" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-100">
                       {m.label}
                       {locked && (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
@@ -782,11 +782,11 @@ function ModelPicker({
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-foreground/60">
+                    <div className="text-[10px] text-slate-400">
                       {locked ? "Upgrade to unlock — " : ""}{m.desc}
                     </div>
                   </div>
-                  {active && <Check className="mt-0.5 h-3.5 w-3.5 text-helium" />}
+                  {active && <Check className="mt-0.5 h-3.5 w-3.5 text-fuchsia-400" />}
                 </button>
               );
             })}
