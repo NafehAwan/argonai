@@ -167,4 +167,11 @@
 .prose-helium pre code { background: transparent; padding: 0; color: inherit; }
 .prose-helium a { color: var(--helium-violet); text-decoration: underline; }
 
+/* Dark variant for chat bubbles inside the workspace */
+.prose-invert { color: oklch(0.95 0.02 280); }
+.prose-invert h1, .prose-invert h2, .prose-invert h3 { color: white; }
+.prose-invert code { background: color-mix(in oklab, white 12%, transparent); color: oklch(0.95 0.05 320); }
+.prose-invert a { color: oklch(0.85 0.15 320); }
+.prose-invert strong { color: white; }
+
 #lovable-badge { display: none !important; }
