@@ -810,6 +810,10 @@ function MessageBubble({
 }) {
   const isUser = message.role === "user";
   const html = !isUser ? extractHtmlBlock(message.content) : null;
+  // Hide raw ```code``` blocks from chat — only show them in the Preview pane
+  const cleanedContent = !isUser
+    ? message.content.replace(/```[\s\S]*?```/g, "").replace(/\n{3,}/g, "\n\n").trim()
+    : message.content;
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -826,22 +830,36 @@ function MessageBubble({
     <div className={`group flex flex-col ${isUser ? "items-end" : "items-start"}`}>
       <div
         className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm shadow-sm ${
-          isUser ? "bg-helium text-white shadow-helium" : "glass text-foreground"
+          isUser
+            ? "bg-helium text-white shadow-helium"
+            : "border border-white/10 bg-slate-900/70 text-slate-100 backdrop-blur"
         }`}
       >
         {isUser ? (
           <div className="whitespace-pre-wrap">{message.content}</div>
         ) : (
           <>
-            <div className="prose-helium">
-              <ReactMarkdown>{message.content || "…"}</ReactMarkdown>
-            </div>
+            {cleanedContent ? (
+              <div className="prose-helium prose-invert">
+                <ReactMarkdown>{cleanedContent}</ReactMarkdown>
+              </div>
+            ) : !html ? (
+              <div className="text-slate-300">…</div>
+            ) : null}
             {html && (
               <button
                 onClick={() => onOpenPreview(html)}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-helium px-3 py-1.5 text-xs font-medium text-white shadow-glow"
+                className="mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-gradient-to-br from-fuchsia-500/15 via-violet-500/15 to-indigo-500/15 p-3 text-left transition hover:from-fuchsia-500/25 hover:via-violet-500/25 hover:to-indigo-500/25"
               >
-                <Eye className="h-3 w-3" /> Open live preview
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white shadow-glow">
+                  <Eye className="h-5 w-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-white">Website ready</div>
+                  <div className="truncate text-[11px] text-slate-300">
+                    Tap to open the live preview · {html.length.toLocaleString()} chars
+                  </div>
+                </div>
               </button>
             )}
           </>
