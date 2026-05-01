@@ -379,32 +379,32 @@ function AppPage() {
   })();
 
   return (
-    <div className="flex h-screen w-full overflow-hidden">
+    <div className="flex h-screen w-full overflow-hidden bg-slate-950 text-slate-100">
       {/* Sidebar */}
-      <aside className="hidden w-72 shrink-0 flex-col border-r bg-white/60 backdrop-blur md:flex">
+      <aside className="hidden w-72 shrink-0 flex-col border-r border-white/5 bg-slate-950/80 backdrop-blur md:flex">
         <div className="flex items-center gap-2 px-4 py-4">
           <Logo size={28} className="animate-float" />
-          <span className="text-sm font-semibold tracking-tight">
+          <span className="text-sm font-semibold tracking-tight text-white">
             <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </div>
         <div className="px-3">
           <button
             onClick={newChat}
-            className="flex w-full items-center gap-2 rounded-xl bg-helium px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95 btn-press"
+            className="flex w-full items-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-500 via-violet-500 to-indigo-500 px-3 py-2 text-sm font-medium text-white shadow-helium transition hover:opacity-95 btn-press"
           >
             <Plus className="h-4 w-4" /> New project
           </button>
         </div>
         <nav className="mt-4 flex-1 space-y-4 overflow-y-auto px-2 pb-3">
           {conversations.length === 0 && (
-            <div className="px-3 py-6 text-center text-xs text-foreground/50">
-              No projects yet. Click <b>New project</b> to start.
+            <div className="px-3 py-6 text-center text-xs text-slate-500">
+              No projects yet. Click <b className="text-slate-300">New project</b> to start.
             </div>
           )}
           {groupedConversations.map((group) => (
             <div key={group.label}>
-              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-foreground/40">
+              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                 {group.label}
               </div>
               <div className="space-y-1">
@@ -427,35 +427,35 @@ function AppPage() {
             </div>
           ))}
         </nav>
-        <div className="relative border-t p-3">
+        <div className="relative border-t border-white/5 p-3">
           {accountMenuOpen && (
             <>
               <div
                 className="fixed inset-0 z-10"
                 onClick={() => setAccountMenuOpen(false)}
               />
-              <div className="absolute bottom-full left-3 right-3 z-20 mb-2 overflow-hidden rounded-xl border bg-white shadow-helium">
+              <div className="absolute bottom-full left-3 right-3 z-20 mb-2 overflow-hidden rounded-xl border border-white/10 bg-slate-900 shadow-helium">
                 <Link
                   to="/settings"
                   onClick={() => setAccountMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-slate-200 hover:bg-white/5"
                 >
-                  <Settings className="h-4 w-4 text-foreground/60" /> Settings
+                  <Settings className="h-4 w-4 text-slate-400" /> Settings
                 </Link>
                 <Link
                   to="/pricing"
                   onClick={() => setAccountMenuOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted"
+                  className="flex items-center gap-2 px-3 py-2 text-sm text-slate-200 hover:bg-white/5"
                 >
                   <Crown className="h-4 w-4 text-helium" />
                   <span>Upgrade to Pro</span>
-                  <span className="ml-auto rounded-full bg-helium/10 px-1.5 py-0.5 text-[10px] font-semibold text-helium">
+                  <span className="ml-auto rounded-full bg-helium/20 px-1.5 py-0.5 text-[10px] font-semibold text-fuchsia-300">
                     NEW
                   </span>
                 </Link>
                 <button
                   onClick={signOut}
-                  className="flex w-full items-center gap-2 border-t px-3 py-2 text-sm text-foreground/80 hover:bg-muted"
+                  className="flex w-full items-center gap-2 border-t border-white/5 px-3 py-2 text-sm text-slate-300 hover:bg-white/5"
                 >
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
@@ -464,25 +464,25 @@ function AppPage() {
           )}
           <button
             onClick={() => setAccountMenuOpen((o) => !o)}
-            className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-muted"
+            className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-white/5"
           >
             <Avatar src={profile?.avatar_url} name={profile?.display_name} email={user.email} size={32} />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-medium">{displayName}</div>
-              <div className="truncate text-[11px] text-foreground/50">{user.email}</div>
+              <div className="truncate text-sm font-medium text-slate-100">{displayName}</div>
+              <div className="truncate text-[11px] text-slate-500">{user.email}</div>
             </div>
           </button>
         </div>
       </aside>
 
       {/* Main */}
-      <main className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex items-center justify-between border-b bg-white/40 px-4 py-3 backdrop-blur md:px-6">
+      <main className="flex flex-1 flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+        <div className="flex items-center justify-between border-b border-white/5 bg-slate-950/60 px-4 py-3 backdrop-blur md:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <div className="grid h-7 w-7 place-items-center rounded-lg bg-helium md:hidden">
               <Sparkles className="h-3.5 w-3.5 text-white" />
             </div>
-            <span className="truncate text-sm font-medium text-foreground/80">{activeTitle}</span>
+            <span className="truncate text-sm font-medium text-slate-200">{activeTitle}</span>
           </div>
           <div className="flex items-center gap-2 md:hidden">
             <button
@@ -491,7 +491,7 @@ function AppPage() {
             >
               <Plus className="inline h-3 w-3" /> New
             </button>
-            <Link to="/settings" className="grid h-8 w-8 place-items-center rounded-full hover:bg-muted">
+            <Link to="/settings" className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/5">
               <Avatar src={profile?.avatar_url} name={profile?.display_name} email={user.email} size={28} />
             </Link>
           </div>
