@@ -166,3 +166,5 @@
 }
 .prose-helium pre code { background: transparent; padding: 0; color: inherit; }
 .prose-helium a { color: var(--helium-violet); text-decoration: underline; }
+
+#lovable-badge { display: none !important; }
