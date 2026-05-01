@@ -616,7 +616,7 @@ function ConversationRow({
 }) {
   if (isRenaming) {
     return (
-      <div className="flex items-center gap-1 rounded-xl bg-accent px-2 py-1.5">
+      <div className="flex items-center gap-1 rounded-xl bg-white/10 px-2 py-1.5">
         <input
           autoFocus
           value={renameValue}
@@ -625,17 +625,17 @@ function ConversationRow({
             if (e.key === "Enter") commitRename();
             if (e.key === "Escape") cancelRename();
           }}
-          className="flex-1 rounded-md border bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+          className="flex-1 rounded-md border border-white/10 bg-slate-900 px-2 py-1 text-sm text-slate-100 outline-none focus:ring-2 focus:ring-fuchsia-500/40"
         />
         <button
           onClick={commitRename}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/60 hover:bg-white"
+          className="grid h-6 w-6 place-items-center rounded text-slate-300 hover:bg-white/10"
         >
           <Check className="h-3.5 w-3.5" />
         </button>
         <button
           onClick={cancelRename}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/60 hover:bg-white"
+          className="grid h-6 w-6 place-items-center rounded text-slate-300 hover:bg-white/10"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -645,7 +645,9 @@ function ConversationRow({
   return (
     <div
       className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 text-sm transition ${
-        active ? "bg-accent text-accent-foreground" : "text-foreground/80 hover:bg-muted"
+        active
+          ? "bg-gradient-to-r from-fuchsia-500/20 to-indigo-500/20 text-white"
+          : "text-slate-300 hover:bg-white/5"
       }`}
     >
       <button
@@ -660,14 +662,14 @@ function ConversationRow({
       <div className="flex opacity-0 transition group-hover:opacity-100">
         <button
           onClick={onRename}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/50 hover:text-foreground"
+          className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:text-white"
           aria-label="Rename"
         >
           <Pencil className="h-3 w-3" />
         </button>
         <button
           onClick={onDelete}
-          className="grid h-6 w-6 place-items-center rounded text-foreground/50 hover:text-destructive"
+          className="grid h-6 w-6 place-items-center rounded text-slate-400 hover:text-red-400"
           aria-label="Delete"
         >
           <Trash2 className="h-3 w-3" />
@@ -681,24 +683,24 @@ function EmptyState({ onPick }: { onPick: (p: string) => void }) {
   const prompts = [
     "Build a playful landing page for a dog walking startup",
     "Make a pricing page with 3 tiers and a toggle",
-    "Design a cozy todo app with pastel colors",
+    "Design a cozy todo website with pastel colors",
     "Create a portfolio hero section with a gradient",
   ];
   return (
     <div className="py-10 text-center">
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-helium shadow-helium">
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-fuchsia-500 via-violet-500 to-indigo-500 shadow-helium">
         <Sparkles className="h-7 w-7 text-white" />
       </div>
-      <h2 className="mt-5 text-2xl font-semibold tracking-tight">What shall we build today?</h2>
-      <p className="mt-2 text-sm text-foreground/60">
-        Try one of these — or describe anything you want.
+      <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">What shall we build today?</h2>
+      <p className="mt-2 text-sm text-slate-400">
+        Argon will sketch a quick plan, then build it live.
       </p>
       <div className="mx-auto mt-6 grid max-w-xl gap-2 sm:grid-cols-2">
         {prompts.map((p) => (
           <button
             key={p}
             onClick={() => onPick(p)}
-            className="glass rounded-2xl p-3 text-left text-sm text-foreground/80 transition hover:-translate-y-0.5 hover:shadow-helium"
+            className="rounded-2xl border border-white/10 bg-white/5 p-3 text-left text-sm text-slate-200 transition hover:-translate-y-0.5 hover:border-fuchsia-500/40 hover:bg-white/10"
           >
             {p}
           </button>
