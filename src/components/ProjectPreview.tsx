@@ -1,6 +1,13 @@
-import { Sandpack } from "@codesandbox/sandpack-react";
-import { X } from "lucide-react";
-import { useMemo } from "react";
+import {
+  SandpackProvider,
+  SandpackLayout,
+  SandpackCodeEditor,
+  SandpackPreview,
+  SandpackFileExplorer,
+  useSandpack,
+} from "@codesandbox/sandpack-react";
+import { X, Eye, Code2, FolderTree, RefreshCw, ExternalLink, Copy, Check } from "lucide-react";
+import { useMemo, useState } from "react";
 
 interface Props {
   files: Record<string, string>;
@@ -9,7 +16,6 @@ interface Props {
 
 const SUPABASE_STUB = `import { createClient } from "@supabase/supabase-js";
 
-// Replace with your project values, or wire up env vars in .env
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? "https://YOUR-PROJECT.supabase.co";
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "YOUR-ANON-KEY";
 
@@ -24,7 +30,7 @@ const DEFAULT_INDEX_HTML = `<!doctype html>
     <title>Argon Preview</title>
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
-  <body>
+  <body class="bg-slate-50">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
@@ -44,17 +50,133 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 const DEFAULT_APP = `export default function App() {
   return (
     <div className="min-h-screen grid place-items-center bg-slate-50">
-      <p className="text-slate-500">Empty project</p>
+      <p className="text-slate-500">Empty project — ask Argon to build something!</p>
     </div>
   );
 }
 `;
 
+function PreviewToolbar({
+  view,
+  setView,
+  onClose,
+  fileCount,
+}: {
+  view: "preview" | "code" | "split";
+  setView: (v: "preview" | "code" | "split") => void;
+  onClose: () => void;
+  fileCount: number;
+}) {
+  const { sandpack } = useSandpack();
+  const [copied, setCopied] = useState(false);
+
+  const refresh = () => {
+    // Re-mount the preview iframe
+    sandpack.runSandpack();
+  };
+
+  const openInNewTab = () => {
+    const html = sandpack.files["/index.html"]?.code ?? DEFAULT_INDEX_HTML;
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    window.open(url, "_blank");
+  };
+
+  const copyAll = async () => {
+    const all = Object.entries(sandpack.files)
+      .map(([p, f]: any) => `// ${p}\n${f.code}`)
+      .join("\n\n");
+    await navigator.clipboard.writeText(all);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-slate-900/90 px-3 py-2">
+      <div className="flex items-center gap-2">
+        <div className="flex gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+        </div>
+        <span className="ml-2 hidden text-[11px] font-medium text-slate-400 sm:inline">
+          Vite · React · TS · {fileCount} file{fileCount === 1 ? "" : "s"}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1 rounded-full border border-white/10 bg-slate-950/60 p-0.5 text-[11px] font-medium">
+        <button
+          onClick={() => setView("preview")}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+            view === "preview"
+              ? "bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white shadow"
+              : "text-slate-400 hover:text-white"
+          }`}
+        >
+          <Eye className="h-3 w-3" /> Preview
+        </button>
+        <button
+          onClick={() => setView("split")}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+            view === "split"
+              ? "bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white shadow"
+              : "text-slate-400 hover:text-white"
+          }`}
+        >
+          <FolderTree className="h-3 w-3" /> Split
+        </button>
+        <button
+          onClick={() => setView("code")}
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+            view === "code"
+              ? "bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white shadow"
+              : "text-slate-400 hover:text-white"
+          }`}
+        >
+          <Code2 className="h-3 w-3" /> Code
+        </button>
+      </div>
+
+      <div className="flex items-center gap-0.5">
+        <button
+          onClick={refresh}
+          title="Reload preview"
+          className="grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+        </button>
+        <button
+          onClick={copyAll}
+          title="Copy all files"
+          className="grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"
+        >
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+        </button>
+        <button
+          onClick={openInNewTab}
+          title="Open HTML in new tab"
+          className="grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+        </button>
+        <button
+          onClick={onClose}
+          title="Close preview"
+          className="ml-1 grid h-7 w-7 place-items-center rounded-md text-slate-400 hover:bg-white/5 hover:text-white"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function ProjectPreview({ files, onClose }: Props) {
+  const [view, setView] = useState<"preview" | "code" | "split">("preview");
+
   const sandpackFiles = useMemo(() => {
     const out: Record<string, string> = { ...files };
 
-    // Ensure required Vite + React entry files exist
     if (!out["index.html"] && !out["/index.html"]) out["index.html"] = DEFAULT_INDEX_HTML;
     if (!out["src/main.tsx"] && !out["/src/main.tsx"]) out["src/main.tsx"] = DEFAULT_MAIN;
     if (
@@ -66,7 +188,6 @@ export function ProjectPreview({ files, onClose }: Props) {
       out["src/App.tsx"] = DEFAULT_APP;
     }
 
-    // Ensure Tailwind CDN is in the html
     const htmlKey = out["index.html"] ? "index.html" : "/index.html";
     if (out[htmlKey] && !out[htmlKey].includes("tailwindcss.com") && !out[htmlKey].includes("/src/index.css")) {
       out[htmlKey] = out[htmlKey].replace(
@@ -75,7 +196,6 @@ export function ProjectPreview({ files, onClose }: Props) {
       );
     }
 
-    // Always provide supabase stub if the project imports it but didn't ship one
     const usesSupabase = Object.values(out).some((c) =>
       /from\s+["']\.?\/?(?:\.\.\/)*lib\/supabase["']|from\s+["']@\/lib\/supabase["']/.test(c),
     );
@@ -83,7 +203,6 @@ export function ProjectPreview({ files, onClose }: Props) {
       out["src/lib/supabase.ts"] = SUPABASE_STUB;
     }
 
-    // Normalize keys to leading slash for Sandpack
     const normalized: Record<string, string> = {};
     for (const [k, v] of Object.entries(out)) {
       normalized[k.startsWith("/") ? k : `/${k}`] = v;
@@ -109,73 +228,106 @@ export function ProjectPreview({ files, onClose }: Props) {
     return deps;
   }, [sandpackFiles]);
 
+  const fileCount = Object.keys(sandpackFiles).length;
+
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-helium">
-      <div className="flex items-center justify-between border-b border-white/10 bg-slate-900/80 px-3 py-2">
-        <div className="flex items-center gap-2">
-          <div className="flex gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-          </div>
-          <span className="ml-2 text-[11px] font-medium text-slate-400">
-            Vite · React · TypeScript · {Object.keys(sandpackFiles).length} files
-          </span>
+      <SandpackProvider
+        template="react-ts"
+        theme="dark"
+        files={sandpackFiles}
+        customSetup={{ dependencies }}
+        options={{
+          recompileMode: "delayed",
+          recompileDelay: 300,
+        }}
+      >
+        <PreviewToolbar view={view} setView={setView} onClose={onClose} fileCount={fileCount} />
+        <div className="flex-1 overflow-hidden">
+          <SandpackLayout
+            style={{
+              border: "none",
+              borderRadius: 0,
+              height: "100%",
+              background: "transparent",
+            }}
+          >
+            {view !== "preview" && (
+              <SandpackFileExplorer style={{ height: "100%", minWidth: 160, maxWidth: 200 }} />
+            )}
+            {view !== "preview" && (
+              <SandpackCodeEditor
+                style={{ height: "100%", flex: view === "code" ? 1 : 0.9 }}
+                showLineNumbers
+                showInlineErrors
+                wrapContent
+              />
+            )}
+            {view !== "code" && (
+              <SandpackPreview
+                style={{ height: "100%", flex: view === "preview" ? 1 : 0.9 }}
+                showNavigator
+                showOpenInCodeSandbox={false}
+                showRefreshButton={false}
+              />
+            )}
+          </SandpackLayout>
         </div>
-        <button
-          onClick={onClose}
-          className="grid h-8 w-8 place-items-center rounded-full text-slate-400 hover:bg-white/5 hover:text-white"
-          aria-label="Close preview"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-      <div className="flex-1 overflow-hidden">
-        <Sandpack
-          template="react-ts"
-          theme="dark"
-          files={sandpackFiles}
-          customSetup={{ dependencies }}
-          options={{
-            showNavigator: true,
-            showTabs: true,
-            showLineNumbers: true,
-            showInlineErrors: true,
-            wrapContent: true,
-            editorHeight: "100%",
-            editorWidthPercentage: 45,
-            classes: {
-              "sp-wrapper": "!h-full !rounded-none !border-0",
-              "sp-layout": "!h-full !rounded-none !border-0",
-            },
-          }}
-        />
-      </div>
+      </SandpackProvider>
     </div>
   );
 }
 
 /**
- * Parse fenced ``` blocks tagged with a language + filename, e.g.:
+ * Robust parser. Accepts:
  *   ```tsx:src/App.tsx
- *   ...code...
- *   ```
- * Also supports ```ts:src/foo.ts, ```css:src/index.css, ```html:index.html, ```json:package.json
+ *   ```tsx src/App.tsx
+ *   ```tsx path=src/App.tsx
+ *   ```tsx file=src/App.tsx
+ *   ```src/App.tsx          (just a path as the info string)
+ *   // src/App.tsx          (path comment as first line of a generic ```tsx block)
  */
 export function extractProjectFiles(content: string): Record<string, string> {
   const files: Record<string, string> = {};
-  // language:path then code
-  const re = /```([a-zA-Z]+):([^\s`\n]+)\n([\s\S]*?)```/g;
+  // Match any fenced block; capture the info string and body.
+  const re = /```([^\n`]*)\r?\n([\s\S]*?)```/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(content)) !== null) {
-    const path = m[2].trim();
-    const code = m[3].replace(/\s+$/, "");
-    if (path) files[path] = code;
+    const info = (m[1] || "").trim();
+    let code = m[2].replace(/\s+$/, "");
+    let path: string | null = null;
+
+    // language:path
+    let mm = info.match(/^[a-zA-Z]+\s*[:=]\s*(.+)$/);
+    if (mm) path = mm[1].trim();
+    // language path (space)
+    if (!path) {
+      mm = info.match(/^[a-zA-Z]+\s+(?:path=|file=)?(.+\.[a-zA-Z0-9]+)$/);
+      if (mm) path = mm[1].trim();
+    }
+    // bare path as info string (e.g. ```src/App.tsx)
+    if (!path && /\.[a-zA-Z0-9]+$/.test(info) && !info.includes(" ")) {
+      path = info;
+    }
+    // first line is a path comment: // path/to/file.tsx
+    if (!path) {
+      const firstLine = code.split("\n", 1)[0].trim();
+      const lc = firstLine.match(/^(?:\/\/|#|<!--)\s*([\w./\-]+\.[a-zA-Z0-9]+)\s*(?:-->)?$/);
+      if (lc) {
+        path = lc[1];
+        code = code.split("\n").slice(1).join("\n");
+      }
+    }
+
+    if (path) {
+      // strip leading slash for consistency
+      path = path.replace(/^\/+/, "");
+      files[path] = code;
+    }
   }
   return files;
 }
 
-/** True if the assistant output contains at least one parseable project file. */
 export function hasProjectFiles(content: string): boolean {
-  return /```[a-zA-Z]+:[^\s`\n]+\n/.test(content);
+  return Object.keys(extractProjectFiles(content)).length > 0;
 }
