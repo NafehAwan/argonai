@@ -28,7 +28,7 @@ import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
-import { PreviewPane, extractHtmlBlock } from "@/components/PreviewPane";
+import { ProjectPreview, extractProjectFiles, hasProjectFiles } from "@/components/ProjectPreview";
 import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
@@ -58,10 +58,10 @@ function AppPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [previewHtml, setPreviewHtmlState] = useState<string | null>(null);
-  const setPreviewForActive = (html: string | null) => {
-    setPreviewHtmlState(html);
-    if (activeId) writeSavedPreview(activeId, html);
+  const [previewFiles, setPreviewFilesState] = useState<Record<string, string> | null>(null);
+  const setPreviewForActive = (files: Record<string, string> | null) => {
+    setPreviewFilesState(files);
+    if (activeId) writeSavedPreview(activeId, files);
   };
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -123,13 +123,14 @@ function AppPage() {
 
     const saved = readSavedPreview(id);
     if (saved) {
-      setPreviewHtmlState(saved);
+      setPreviewFilesState(saved);
       return;
     }
     const lastA = [...msgs].reverse().find((m) => m.role === "assistant");
-    const html = lastA ? extractHtmlBlock(lastA.content) : null;
-    setPreviewHtmlState(html ?? null);
-    writeSavedPreview(id, html ?? null);
+    const files = lastA ? extractProjectFiles(lastA.content) : {};
+    const hasFiles = Object.keys(files).length > 0;
+    setPreviewFilesState(hasFiles ? files : null);
+    writeSavedPreview(id, hasFiles ? files : null);
   };
 
   const newChat = async () => {
@@ -287,8 +288,8 @@ function AppPage() {
           .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
       );
 
-      const html = extractHtmlBlock(acc);
-      if (html) setPreviewForActive(html);
+      const files = extractProjectFiles(acc);
+      if (Object.keys(files).length > 0) setPreviewForActive(files);
     } else {
       // nothing arrived — drop the placeholder
       setMessages((m) => m.filter((x) => x.id !== assistantId));
