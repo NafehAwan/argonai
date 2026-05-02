@@ -807,12 +807,13 @@ function MessageBubble({
 }: {
   message: Message;
   showTimestamp: boolean;
-  onOpenPreview: (html: string) => void;
+  onOpenPreview: (files: Record<string, string>) => void;
   canRegenerate: boolean;
   onRegenerate: () => void;
 }) {
   const isUser = message.role === "user";
-  const html = !isUser ? extractHtmlBlock(message.content) : null;
+  const files = !isUser ? extractProjectFiles(message.content) : {};
+  const fileCount = Object.keys(files).length;
   // Hide raw ```code``` blocks from chat — only show them in the Preview pane
   const cleanedContent = !isUser
     ? message.content.replace(/```[\s\S]*?```/g, "").replace(/\n{3,}/g, "\n\n").trim()
@@ -846,21 +847,21 @@ function MessageBubble({
               <div className="prose-helium prose-invert">
                 <ReactMarkdown>{cleanedContent}</ReactMarkdown>
               </div>
-            ) : !html ? (
+            ) : fileCount === 0 ? (
               <div className="text-slate-300">…</div>
             ) : null}
-            {html && (
+            {fileCount > 0 && (
               <button
-                onClick={() => onOpenPreview(html)}
+                onClick={() => onOpenPreview(files)}
                 className="mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-gradient-to-br from-fuchsia-500/15 via-violet-500/15 to-indigo-500/15 p-3 text-left transition hover:from-fuchsia-500/25 hover:via-violet-500/25 hover:to-indigo-500/25"
               >
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white shadow-glow">
                   <Eye className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold text-white">Website ready</div>
+                  <div className="text-xs font-semibold text-white">Project ready</div>
                   <div className="truncate text-[11px] text-slate-300">
-                    Tap to open the live preview · {html.length.toLocaleString()} chars
+                    {fileCount} file{fileCount === 1 ? "" : "s"} · Vite + React + TypeScript · tap to open
                   </div>
                 </div>
               </button>
@@ -944,20 +945,26 @@ function groupByDate(items: Conversation[]) {
 // --- Per-project preview persistence ---
 const PREVIEW_KEY = (id: string) => `helium:preview:${id}`;
 
-function readSavedPreview(id: string): string | null {
+function readSavedPreview(id: string): Record<string, string> | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(PREVIEW_KEY(id));
+    const raw = window.localStorage.getItem(PREVIEW_KEY(id));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, string>) : null;
   } catch {
     return null;
   }
 }
 
-function writeSavedPreview(id: string, html: string | null) {
+function writeSavedPreview(id: string, files: Record<string, string> | null) {
   if (typeof window === "undefined") return;
   try {
-    if (html) window.localStorage.setItem(PREVIEW_KEY(id), html);
-    else window.localStorage.removeItem(PREVIEW_KEY(id));
+    if (files && Object.keys(files).length > 0) {
+      window.localStorage.setItem(PREVIEW_KEY(id), JSON.stringify(files));
+    } else {
+      window.localStorage.removeItem(PREVIEW_KEY(id));
+    }
   } catch {
     /* ignore */
   }
