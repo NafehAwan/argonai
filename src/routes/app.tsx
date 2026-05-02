@@ -28,7 +28,7 @@ import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
-import { ProjectPreview, extractProjectFiles, hasProjectFiles } from "@/components/ProjectPreview";
+import { ProjectPreview, extractProjectFiles } from "@/components/ProjectPreview";
 import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
