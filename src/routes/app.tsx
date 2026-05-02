@@ -575,16 +575,16 @@ function AppPage() {
             </div>
           </div>
 
-          {previewHtml && (
-            <div className="hidden w-[44%] shrink-0 border-l border-white/5 p-3 lg:block">
-              <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
+          {previewFiles && (
+            <div className="hidden w-[52%] shrink-0 border-l border-white/5 p-3 lg:block">
+              <ProjectPreview files={previewFiles} onClose={() => setPreviewForActive(null)} />
             </div>
           )}
         </div>
 
-        {previewHtml && (
+        {previewFiles && (
           <div className="fixed inset-0 z-40 bg-black/40 p-3 backdrop-blur lg:hidden">
-            <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
+            <ProjectPreview files={previewFiles} onClose={() => setPreviewForActive(null)} />
           </div>
         )}
       </main>
