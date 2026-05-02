@@ -28,7 +28,7 @@ import { useAuth } from "@/lib/auth";
 import { useProfile } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
 import { toast } from "sonner";
-import { PreviewPane, extractHtmlBlock } from "@/components/PreviewPane";
+import { ProjectPreview, extractProjectFiles } from "@/components/ProjectPreview";
 import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
@@ -58,10 +58,10 @@ function AppPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [previewHtml, setPreviewHtmlState] = useState<string | null>(null);
-  const setPreviewForActive = (html: string | null) => {
-    setPreviewHtmlState(html);
-    if (activeId) writeSavedPreview(activeId, html);
+  const [previewFiles, setPreviewFilesState] = useState<Record<string, string> | null>(null);
+  const setPreviewForActive = (files: Record<string, string> | null) => {
+    setPreviewFilesState(files);
+    if (activeId) writeSavedPreview(activeId, files);
   };
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
@@ -123,13 +123,14 @@ function AppPage() {
 
     const saved = readSavedPreview(id);
     if (saved) {
-      setPreviewHtmlState(saved);
+      setPreviewFilesState(saved);
       return;
     }
     const lastA = [...msgs].reverse().find((m) => m.role === "assistant");
-    const html = lastA ? extractHtmlBlock(lastA.content) : null;
-    setPreviewHtmlState(html ?? null);
-    writeSavedPreview(id, html ?? null);
+    const files = lastA ? extractProjectFiles(lastA.content) : {};
+    const hasFiles = Object.keys(files).length > 0;
+    setPreviewFilesState(hasFiles ? files : null);
+    writeSavedPreview(id, hasFiles ? files : null);
   };
 
   const newChat = async () => {
@@ -287,8 +288,8 @@ function AppPage() {
           .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
       );
 
-      const html = extractHtmlBlock(acc);
-      if (html) setPreviewForActive(html);
+      const files = extractProjectFiles(acc);
+      if (Object.keys(files).length > 0) setPreviewForActive(files);
     } else {
       // nothing arrived — drop the placeholder
       setMessages((m) => m.filter((x) => x.id !== assistantId));
@@ -574,16 +575,16 @@ function AppPage() {
             </div>
           </div>
 
-          {previewHtml && (
-            <div className="hidden w-[44%] shrink-0 border-l border-white/5 p-3 lg:block">
-              <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
+          {previewFiles && (
+            <div className="hidden w-[52%] shrink-0 border-l border-white/5 p-3 lg:block">
+              <ProjectPreview files={previewFiles} onClose={() => setPreviewForActive(null)} />
             </div>
           )}
         </div>
 
-        {previewHtml && (
+        {previewFiles && (
           <div className="fixed inset-0 z-40 bg-black/40 p-3 backdrop-blur lg:hidden">
-            <PreviewPane html={previewHtml} onClose={() => setPreviewForActive(null)} />
+            <ProjectPreview files={previewFiles} onClose={() => setPreviewForActive(null)} />
           </div>
         )}
       </main>
@@ -806,12 +807,13 @@ function MessageBubble({
 }: {
   message: Message;
   showTimestamp: boolean;
-  onOpenPreview: (html: string) => void;
+  onOpenPreview: (files: Record<string, string>) => void;
   canRegenerate: boolean;
   onRegenerate: () => void;
 }) {
   const isUser = message.role === "user";
-  const html = !isUser ? extractHtmlBlock(message.content) : null;
+  const files = !isUser ? extractProjectFiles(message.content) : {};
+  const fileCount = Object.keys(files).length;
   // Hide raw ```code``` blocks from chat — only show them in the Preview pane
   const cleanedContent = !isUser
     ? message.content.replace(/```[\s\S]*?```/g, "").replace(/\n{3,}/g, "\n\n").trim()
@@ -845,21 +847,21 @@ function MessageBubble({
               <div className="prose-helium prose-invert">
                 <ReactMarkdown>{cleanedContent}</ReactMarkdown>
               </div>
-            ) : !html ? (
+            ) : fileCount === 0 ? (
               <div className="text-slate-300">…</div>
             ) : null}
-            {html && (
+            {fileCount > 0 && (
               <button
-                onClick={() => onOpenPreview(html)}
+                onClick={() => onOpenPreview(files)}
                 className="mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-gradient-to-br from-fuchsia-500/15 via-violet-500/15 to-indigo-500/15 p-3 text-left transition hover:from-fuchsia-500/25 hover:via-violet-500/25 hover:to-indigo-500/25"
               >
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white shadow-glow">
                   <Eye className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold text-white">Website ready</div>
+                  <div className="text-xs font-semibold text-white">Project ready</div>
                   <div className="truncate text-[11px] text-slate-300">
-                    Tap to open the live preview · {html.length.toLocaleString()} chars
+                    {fileCount} file{fileCount === 1 ? "" : "s"} · Vite + React + TypeScript · tap to open
                   </div>
                 </div>
               </button>
@@ -943,20 +945,26 @@ function groupByDate(items: Conversation[]) {
 // --- Per-project preview persistence ---
 const PREVIEW_KEY = (id: string) => `helium:preview:${id}`;
 
-function readSavedPreview(id: string): string | null {
+function readSavedPreview(id: string): Record<string, string> | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.localStorage.getItem(PREVIEW_KEY(id));
+    const raw = window.localStorage.getItem(PREVIEW_KEY(id));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, string>) : null;
   } catch {
     return null;
   }
 }
 
-function writeSavedPreview(id: string, html: string | null) {
+function writeSavedPreview(id: string, files: Record<string, string> | null) {
   if (typeof window === "undefined") return;
   try {
-    if (html) window.localStorage.setItem(PREVIEW_KEY(id), html);
-    else window.localStorage.removeItem(PREVIEW_KEY(id));
+    if (files && Object.keys(files).length > 0) {
+      window.localStorage.setItem(PREVIEW_KEY(id), JSON.stringify(files));
+    } else {
+      window.localStorage.removeItem(PREVIEW_KEY(id));
+    }
   } catch {
     /* ignore */
   }
