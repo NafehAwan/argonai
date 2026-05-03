@@ -188,6 +188,22 @@ export function ProjectPreview({ files, onClose }: Props) {
       out["src/App.tsx"] = DEFAULT_APP;
     }
 
+    const appPath = out["src/App.tsx"]
+      ? "./src/App"
+      : out["/src/App.tsx"]
+        ? "./src/App"
+        : out["src/App.jsx"]
+          ? "./src/App.jsx"
+          : out["/src/App.jsx"]
+            ? "./src/App.jsx"
+            : null;
+    if (appPath && !out["App.tsx"] && !out["/App.tsx"]) {
+      out["App.tsx"] = `export { default } from "${appPath}";\n`;
+    }
+    if ((out["src/main.tsx"] || out["/src/main.tsx"]) && !out["index.tsx"] && !out["/index.tsx"]) {
+      out["index.tsx"] = `import "./src/main";\n`;
+    }
+
     const htmlKey = out["index.html"] ? "index.html" : "/index.html";
     if (out[htmlKey] && !out[htmlKey].includes("tailwindcss.com") && !out[htmlKey].includes("/src/index.css")) {
       out[htmlKey] = out[htmlKey].replace(
@@ -233,7 +249,7 @@ export function ProjectPreview({ files, onClose }: Props) {
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-helium">
       <SandpackProvider
-        template="react-ts"
+        template="vite-react-ts"
         theme="dark"
         files={sandpackFiles}
         customSetup={{ dependencies }}
@@ -286,9 +302,16 @@ export function ProjectPreview({ files, onClose }: Props) {
  *   ```tsx file=src/App.tsx
  *   ```src/App.tsx          (just a path as the info string)
  *   // src/App.tsx          (path comment as first line of a generic ```tsx block)
+ *   <file path="src/App.tsx">...</file>
  */
 export function extractProjectFiles(content: string): Record<string, string> {
   const files: Record<string, string> = {};
+  const fileTagRe = /<file\s+(?:path|name)=["']([^"']+)["']\s*>\s*([\s\S]*?)\s*<\/file>/gi;
+  let tagMatch: RegExpExecArray | null;
+  while ((tagMatch = fileTagRe.exec(content)) !== null) {
+    files[tagMatch[1].replace(/^\/+/, "").trim()] = tagMatch[2].trim();
+  }
+
   // Match any fenced block; capture the info string and body.
   const re = /```([^\n`]*)\r?\n([\s\S]*?)```/g;
   let m: RegExpExecArray | null;
