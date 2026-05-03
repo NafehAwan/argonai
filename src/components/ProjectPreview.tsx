@@ -302,9 +302,16 @@ export function ProjectPreview({ files, onClose }: Props) {
  *   ```tsx file=src/App.tsx
  *   ```src/App.tsx          (just a path as the info string)
  *   // src/App.tsx          (path comment as first line of a generic ```tsx block)
+ *   <file path="src/App.tsx">...</file>
  */
 export function extractProjectFiles(content: string): Record<string, string> {
   const files: Record<string, string> = {};
+  const fileTagRe = /<file\s+(?:path|name)=["']([^"']+)["']\s*>\s*([\s\S]*?)\s*<\/file>/gi;
+  let tagMatch: RegExpExecArray | null;
+  while ((tagMatch = fileTagRe.exec(content)) !== null) {
+    files[tagMatch[1].replace(/^\/+/, "").trim()] = tagMatch[2].trim();
+  }
+
   // Match any fenced block; capture the info string and body.
   const re = /```([^\n`]*)\r?\n([\s\S]*?)```/g;
   let m: RegExpExecArray | null;
