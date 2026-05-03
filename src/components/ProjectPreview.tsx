@@ -231,16 +231,83 @@ export function ProjectPreview({ files, onClose }: Props) {
       react: "^18.3.1",
       "react-dom": "^18.3.1",
     };
+
+    // Curated registry of well-known packages we allow auto-injecting.
+    // Maps the package name (or matching prefix) to a known-good version.
+    const KNOWN: Record<string, string> = {
+      "@supabase/supabase-js": "^2.45.0",
+      "lucide-react": "^0.462.0",
+      "framer-motion": "^11.11.0",
+      "motion": "^11.11.0",
+      "clsx": "^2.1.1",
+      "classnames": "^2.5.1",
+      "tailwind-merge": "^2.5.4",
+      "class-variance-authority": "^0.7.1",
+      "zustand": "^5.0.0",
+      "jotai": "^2.10.0",
+      "zod": "^3.23.8",
+      "react-hook-form": "^7.53.0",
+      "@hookform/resolvers": "^3.9.0",
+      "react-router-dom": "^6.27.0",
+      "@tanstack/react-query": "^5.59.0",
+      "@tanstack/react-router": "^1.78.0",
+      "date-fns": "^4.1.0",
+      "dayjs": "^1.11.13",
+      "axios": "^1.7.7",
+      "uuid": "^10.0.0",
+      "nanoid": "^5.0.7",
+      "recharts": "^2.13.0",
+      "chart.js": "^4.4.5",
+      "react-chartjs-2": "^5.2.0",
+      "three": "^0.169.0",
+      "@react-three/fiber": "^8.17.10",
+      "@react-three/drei": "^9.114.0",
+      "gsap": "^3.12.5",
+      "lottie-react": "^2.4.0",
+      "react-icons": "^5.3.0",
+      "@heroicons/react": "^2.1.5",
+      "react-hot-toast": "^2.4.1",
+      "sonner": "^1.5.0",
+      "react-markdown": "^9.0.1",
+      "remark-gfm": "^4.0.0",
+      "embla-carousel-react": "^8.3.0",
+      "swiper": "^11.1.14",
+      "react-spring": "^9.7.4",
+      "@formkit/auto-animate": "^0.8.2",
+    };
+
+    // Built-ins / aliases we should never try to add as deps.
+    const SKIP = new Set([
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "react-dom/client",
+    ]);
+
     const allCode = Object.values(sandpackFiles).join("\n");
-    if (/@supabase\/supabase-js|from\s+["'].*lib\/supabase/.test(allCode)) {
-      deps["@supabase/supabase-js"] = "^2.45.0";
+
+    // Extract every bare-module specifier from import / require / dynamic import.
+    const importRe =
+      /(?:import\s+(?:[^"']+?\s+from\s+)?|export\s+[^"']+?\s+from\s+|require\s*\(\s*|import\s*\(\s*)["']([^"']+)["']/g;
+    const found = new Set<string>();
+    let m: RegExpExecArray | null;
+    while ((m = importRe.exec(allCode)) !== null) {
+      const spec = m[1];
+      if (!spec || spec.startsWith(".") || spec.startsWith("/")) continue;
+      // Resolve the package name (handle scoped packages and subpaths).
+      const parts = spec.split("/");
+      const name = spec.startsWith("@")
+        ? parts.slice(0, 2).join("/")
+        : parts[0];
+      if (!SKIP.has(name) && !SKIP.has(spec)) found.add(name);
     }
-    if (/from\s+["']lucide-react["']/.test(allCode)) {
-      deps["lucide-react"] = "^0.462.0";
+
+    for (const name of found) {
+      if (deps[name]) continue;
+      if (KNOWN[name]) deps[name] = KNOWN[name];
+      else deps[name] = "latest"; // best-effort for anything unrecognized
     }
-    if (/from\s+["']framer-motion["']/.test(allCode)) {
-      deps["framer-motion"] = "^11.11.0";
-    }
+
     return deps;
   }, [sandpackFiles]);
 
