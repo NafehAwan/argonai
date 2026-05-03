@@ -249,13 +249,14 @@ export function ProjectPreview({ files, onClose }: Props) {
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-helium">
       <SandpackProvider
-        template="vite-react-ts"
+        template="react-ts"
         theme="dark"
         files={sandpackFiles}
         customSetup={{ dependencies }}
         options={{
           recompileMode: "delayed",
           recompileDelay: 300,
+          bundlerURL: "https://sandpack-bundler.codesandbox.io",
         }}
       >
         <PreviewToolbar view={view} setView={setView} onClose={onClose} fileCount={fileCount} />
