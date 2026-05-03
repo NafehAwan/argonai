@@ -188,6 +188,22 @@ export function ProjectPreview({ files, onClose }: Props) {
       out["src/App.tsx"] = DEFAULT_APP;
     }
 
+    const appPath = out["src/App.tsx"]
+      ? "./src/App"
+      : out["/src/App.tsx"]
+        ? "./src/App"
+        : out["src/App.jsx"]
+          ? "./src/App.jsx"
+          : out["/src/App.jsx"]
+            ? "./src/App.jsx"
+            : null;
+    if (appPath && !out["App.tsx"] && !out["/App.tsx"]) {
+      out["App.tsx"] = `export { default } from "${appPath}";\n`;
+    }
+    if ((out["src/main.tsx"] || out["/src/main.tsx"]) && !out["index.tsx"] && !out["/index.tsx"]) {
+      out["index.tsx"] = `import "./src/main";\n`;
+    }
+
     const htmlKey = out["index.html"] ? "index.html" : "/index.html";
     if (out[htmlKey] && !out[htmlKey].includes("tailwindcss.com") && !out[htmlKey].includes("/src/index.css")) {
       out[htmlKey] = out[htmlKey].replace(
@@ -233,7 +249,7 @@ export function ProjectPreview({ files, onClose }: Props) {
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-helium">
       <SandpackProvider
-        template="react-ts"
+        template="vite-react-ts"
         theme="dark"
         files={sandpackFiles}
         customSetup={{ dependencies }}
