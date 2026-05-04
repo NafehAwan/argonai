@@ -19,7 +19,17 @@ const SUPABASE_STUB = `import { createClient } from "@supabase/supabase-js";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? "https://YOUR-PROJECT.supabase.co";
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "YOUR-ANON-KEY";
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Sandboxed iframes (like the preview) block navigator.locks, which the default
+// Supabase auth client uses for token rotation. Provide a no-op lock + disable
+// session persistence so the client works inside the preview.
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    lock: async (_name, _acquireTimeout, fn) => fn(),
+  },
+});
 `;
 
 const DEFAULT_INDEX_HTML = `<!doctype html>
@@ -324,6 +334,9 @@ export function ProjectPreview({ files, onClose }: Props) {
           recompileMode: "delayed",
           recompileDelay: 300,
           bundlerURL: "https://sandpack-bundler.codesandbox.io",
+          bundlerTimeOut: 120000,
+          startRoute: "/",
+          skipEval: false,
         }}
       >
         <PreviewToolbar view={view} setView={setView} onClose={onClose} fileCount={fileCount} />
