@@ -334,7 +334,7 @@ export function ProjectPreview({ files, onClose }: Props) {
           recompileMode: "delayed",
           recompileDelay: 300,
           bundlerURL: "https://sandpack-bundler.codesandbox.io",
-          bundlerTimeoutSecs: 120,
+          bundlerTimeOut: 120000,
           startRoute: "/",
           skipEval: false,
         }}
