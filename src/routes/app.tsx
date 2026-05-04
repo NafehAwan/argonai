@@ -32,7 +32,7 @@ import { ProjectPreview, extractProjectFiles } from "@/components/ProjectPreview
 import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/app")({
-  head: () => ({ meta: [{ title: "ArgonAI — Workspace" }] }),
+  head: () => ({ meta: [{ title: "Zalif AI — Workspace" }] }),
   component: AppPage,
 });
 
@@ -69,10 +69,10 @@ function AppPage() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [model, setModel] = useState<string>(() => {
     if (typeof window === "undefined") return "google/gemini-2.5-flash";
-    return window.localStorage.getItem("argon:model") || "google/gemini-2.5-flash";
+    return window.localStorage.getItem("zalif:model") || "google/gemini-2.5-flash";
   });
   useEffect(() => {
-    if (typeof window !== "undefined") window.localStorage.setItem("argon:model", model);
+    if (typeof window !== "undefined") window.localStorage.setItem("zalif:model", model);
   }, [model]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -386,7 +386,7 @@ function AppPage() {
         <div className="flex items-center gap-2 px-4 py-4">
           <Logo size={28} className="animate-float" />
           <span className="text-sm font-semibold tracking-tight text-white">
-            <span>Argon<span className="text-helium">AI</span></span>
+            <span>Zalif<span className="text-helium">AI</span></span>
           </span>
         </div>
         <div className="px-3">
@@ -524,7 +524,7 @@ function AppPage() {
                   />
                 ))}
                 {sending && messages[messages.length - 1]?.role !== "assistant" && (
-                  <div className="text-xs text-slate-400">Argon is thinking…</div>
+                  <div className="text-xs text-slate-400">Zalif is thinking…</div>
                 )}
               </div>
             </div>
@@ -568,7 +568,7 @@ function AppPage() {
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <ModelPicker value={model} onChange={setModel} disabled={sending} />
                   <p className="text-[11px] text-slate-500">
-                    ArgonAI can make mistakes. Always review generated code.
+                    Zalif AI can make mistakes. Always review generated code.
                   </p>
                 </div>
               </div>
@@ -694,7 +694,7 @@ function EmptyState({ onPick }: { onPick: (p: string) => void }) {
       </div>
       <h2 className="mt-5 text-2xl font-semibold tracking-tight text-white">What shall we build today?</h2>
       <p className="mt-2 text-sm text-slate-400">
-        Argon will sketch a quick plan, then build it live.
+        Zalif will sketch a quick plan, then build it live.
       </p>
       <div className="mx-auto mt-6 grid max-w-xl gap-2 sm:grid-cols-2">
         {prompts.map((p) => (

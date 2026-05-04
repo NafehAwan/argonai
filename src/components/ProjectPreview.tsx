@@ -37,7 +37,7 @@ const DEFAULT_INDEX_HTML = `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Argon Preview</title>
+    <title>Zalif Preview</title>
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
   <body class="bg-slate-50">
@@ -60,7 +60,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 const DEFAULT_APP = `export default function App() {
   return (
     <div className="min-h-screen grid place-items-center bg-slate-50">
-      <p className="text-slate-500">Empty project — ask Argon to build something!</p>
+      <p className="text-slate-500">Empty project — ask Zalif to build something!</p>
     </div>
   );
 }
