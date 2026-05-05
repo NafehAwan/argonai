@@ -86,7 +86,7 @@ function Landing() {
 
       <main className="mx-auto max-w-6xl px-6 pb-20 pt-10 sm:pt-20">
         <section className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border bg-white/60 px-3 py-1 text-xs font-medium text-foreground/70 backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs font-medium text-foreground/70 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-helium" /> Lighter than air. Faster than code.
           </span>
           <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
@@ -107,7 +107,7 @@ function Landing() {
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-2 rounded-full border bg-white/70 px-6 py-3 text-base font-medium text-foreground backdrop-blur hover:bg-white btn-press"
+              className="inline-flex items-center gap-2 rounded-full border bg-card/70 px-6 py-3 text-base font-medium text-foreground backdrop-blur hover:bg-card btn-press"
             >
               See pricing
             </Link>
@@ -159,7 +159,7 @@ function Landing() {
             <div className="relative aspect-video w-full rounded-[calc(2rem-4px)] bg-gradient-to-br from-violet-200 via-pink-200 to-blue-200">
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
                 <button
-                  className="group grid h-20 w-20 place-items-center rounded-full bg-white/90 shadow-helium transition btn-press"
+                  className="group grid h-20 w-20 place-items-center rounded-full bg-card/90 shadow-helium transition btn-press"
                   aria-label="Play demo"
                 >
                   <Play className="ml-1 h-8 w-8 fill-foreground text-foreground transition group-hover:scale-110" />
@@ -240,7 +240,7 @@ function Landing() {
         </section>
       </main>
 
-      <footer className="border-t bg-white/40 py-6 backdrop-blur">
+      <footer className="border-t bg-card/40 py-6 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 text-xs text-foreground/60">
           <div>© {new Date().getFullYear()} Zalif AI</div>
           <div className="flex gap-4">

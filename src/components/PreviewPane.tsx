@@ -19,7 +19,7 @@ export function PreviewPane({ html, onClose }: Props) {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-3xl border bg-white/90 shadow-helium backdrop-blur">
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl border bg-card/90 shadow-helium backdrop-blur">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <div className="flex items-center gap-1 rounded-full bg-muted p-1 text-xs font-medium">
           <button

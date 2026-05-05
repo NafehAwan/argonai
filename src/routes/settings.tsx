@@ -85,11 +85,11 @@ function SettingsPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b bg-white/60 backdrop-blur">
+      <header className="border-b bg-card/60 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-6 py-4">
           <Link
             to="/app"
-            className="grid h-9 w-9 place-items-center rounded-xl border bg-white/70 hover:bg-white"
+            className="grid h-9 w-9 place-items-center rounded-xl border bg-card/70 hover:bg-card"
             aria-label="Back to workspace"
           >
             <ArrowLeft className="h-4 w-4" />
