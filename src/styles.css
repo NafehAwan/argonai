@@ -47,43 +47,43 @@
 :root {
   --radius: 1rem;
 
-  /* Tokens kept for compatibility — remapped to dark cyan/indigo palette */
-  --helium-pink: oklch(0.82 0.16 210);   /* electric cyan */
-  --helium-violet: oklch(0.6 0.22 270);  /* deep indigo */
-  --helium-blue: oklch(0.78 0.18 220);   /* cyan-bright */
-  --helium-cyan: oklch(0.88 0.13 200);
+  /* Warm editorial palette — cream background, ink text, terracotta accent */
+  --helium-pink: oklch(0.68 0.13 38);    /* terracotta */
+  --helium-violet: oklch(0.55 0.11 35);  /* deep clay */
+  --helium-blue: oklch(0.74 0.1 55);     /* warm amber */
+  --helium-cyan: oklch(0.82 0.06 70);    /* sand */
 
-  --gradient-helium: linear-gradient(135deg, var(--helium-pink) 0%, var(--helium-blue) 50%, var(--helium-violet) 100%);
-  --gradient-helium-soft: linear-gradient(135deg, oklch(0.22 0.05 220) 0%, oklch(0.18 0.04 250) 50%, oklch(0.2 0.06 270) 100%);
-  --shadow-helium: 0 20px 60px -15px color-mix(in oklab, var(--helium-pink) 55%, transparent);
-  --shadow-glow: 0 0 40px color-mix(in oklab, var(--helium-pink) 45%, transparent);
+  --gradient-helium: linear-gradient(135deg, var(--helium-pink) 0%, var(--helium-blue) 100%);
+  --gradient-helium-soft: linear-gradient(135deg, oklch(0.97 0.02 70) 0%, oklch(0.95 0.03 50) 100%);
+  --shadow-helium: 0 20px 60px -15px color-mix(in oklab, var(--helium-pink) 30%, transparent);
+  --shadow-glow: 0 0 40px color-mix(in oklab, var(--helium-pink) 20%, transparent);
 
-  --background: oklch(0.14 0.02 250);
-  --foreground: oklch(0.96 0.01 250);
-  --card: oklch(0.18 0.025 250);
-  --card-foreground: oklch(0.96 0.01 250);
-  --popover: oklch(0.18 0.025 250);
-  --popover-foreground: oklch(0.96 0.01 250);
+  --background: oklch(0.97 0.012 75);
+  --foreground: oklch(0.22 0.015 50);
+  --card: oklch(0.985 0.008 75);
+  --card-foreground: oklch(0.22 0.015 50);
+  --popover: oklch(0.985 0.008 75);
+  --popover-foreground: oklch(0.22 0.015 50);
   --primary: var(--helium-pink);
-  --primary-foreground: oklch(0.14 0.02 250);
-  --secondary: oklch(0.22 0.03 250);
-  --secondary-foreground: oklch(0.96 0.01 250);
-  --muted: oklch(0.2 0.025 250);
-  --muted-foreground: oklch(0.68 0.03 240);
-  --accent: oklch(0.28 0.06 220);
-  --accent-foreground: oklch(0.96 0.01 250);
-  --destructive: oklch(0.62 0.24 25);
-  --destructive-foreground: oklch(0.98 0.005 250);
-  --border: oklch(0.26 0.02 250);
-  --input: oklch(0.22 0.02 250);
+  --primary-foreground: oklch(0.98 0.01 75);
+  --secondary: oklch(0.93 0.018 70);
+  --secondary-foreground: oklch(0.25 0.02 50);
+  --muted: oklch(0.94 0.012 70);
+  --muted-foreground: oklch(0.45 0.02 50);
+  --accent: oklch(0.92 0.04 60);
+  --accent-foreground: oklch(0.25 0.02 50);
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.98 0.01 75);
+  --border: oklch(0.88 0.015 65);
+  --input: oklch(0.92 0.012 70);
   --ring: var(--helium-pink);
-  --sidebar: oklch(0.16 0.025 250);
-  --sidebar-foreground: oklch(0.92 0.015 250);
+  --sidebar: oklch(0.95 0.015 70);
+  --sidebar-foreground: oklch(0.25 0.02 50);
   --sidebar-primary: var(--helium-pink);
-  --sidebar-primary-foreground: oklch(0.14 0.02 250);
-  --sidebar-accent: oklch(0.24 0.04 240);
-  --sidebar-accent-foreground: oklch(0.96 0.01 250);
-  --sidebar-border: oklch(0.24 0.02 250);
+  --sidebar-primary-foreground: oklch(0.98 0.01 75);
+  --sidebar-accent: oklch(0.91 0.025 60);
+  --sidebar-accent-foreground: oklch(0.25 0.02 50);
+  --sidebar-border: oklch(0.88 0.015 65);
   --sidebar-ring: var(--helium-pink);
 }
 
@@ -95,10 +95,7 @@
   body {
     background: var(--background);
     color: var(--color-foreground);
-    background-image:
-      radial-gradient(at 12% 8%, color-mix(in oklab, var(--helium-pink) 18%, transparent) 0px, transparent 50%),
-      radial-gradient(at 88% 12%, color-mix(in oklab, var(--helium-violet) 22%, transparent) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, color-mix(in oklab, var(--helium-blue) 14%, transparent) 0px, transparent 55%);
+    background-image: none;
     background-attachment: fixed;
     min-height: 100vh;
   }
@@ -121,14 +118,13 @@
     box-shadow: var(--shadow-glow);
   }
   .glass {
-    background: color-mix(in oklab, white 5%, transparent);
+    background: color-mix(in oklab, white 75%, transparent);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid color-mix(in oklab, var(--helium-pink) 18%, transparent);
+    border: 1px solid var(--border);
   }
   .shadow-glow-cyan {
-    box-shadow: 0 0 40px color-mix(in oklab, var(--helium-pink) 45%, transparent),
-                0 8px 32px -8px color-mix(in oklab, var(--helium-pink) 35%, transparent);
+    box-shadow: 0 8px 32px -8px color-mix(in oklab, var(--helium-pink) 25%, transparent);
   }
 
   /* Playful button press: lift on hover, squish on click */
