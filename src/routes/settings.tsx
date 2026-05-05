@@ -132,7 +132,7 @@ function SettingsPage() {
                   <button
                     onClick={onPickAvatar}
                     disabled={uploading}
-                    className="rounded-full border bg-white px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-60"
+                    className="rounded-full border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-60"
                   >
                     {uploading ? "Uploading…" : "Change picture"}
                   </button>
@@ -156,7 +156,7 @@ function SettingsPage() {
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     maxLength={60}
-                    className="w-full rounded-xl border bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                    className="w-full rounded-xl border bg-input px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
                     placeholder="Your name"
                   />
                 </div>
@@ -230,7 +230,7 @@ function TabButton({
     <button
       onClick={onClick}
       className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
-        active ? "bg-white text-foreground shadow-sm" : "text-foreground/60 hover:text-foreground"
+        active ? "bg-card text-foreground shadow-sm" : "text-foreground/60 hover:text-foreground"
       }`}
     >
       {children}
