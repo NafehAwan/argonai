@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
         "   - `src/App.tsx` — the main component (export default).",
         "   - Split anything bigger than ~150 lines into extra components under `src/components/`.",
         "5. Styling: Tailwind classes only (CDN already loaded). No external CSS files unless strictly needed.",
-        "6. Supabase: ONLY include `src/lib/supabase.ts` (using `@supabase/supabase-js`, reading `import.meta.env.VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`) when the user actually needs auth/db/storage. Otherwise skip it. When you DO create the client, ALWAYS pass `{ auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, lock: async (_n, _t, fn) => fn() } }` so it works inside the sandboxed preview iframe (navigator.locks is blocked there). Available libs you can import: `react`, `react-dom`, `@supabase/supabase-js`, `lucide-react`, `framer-motion`.",
+        "6. Supabase: ONLY include `src/lib/supabase.ts` (using `@supabase/supabase-js`, reading `import.meta.env.VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`) when the user actually needs auth/db/storage. Otherwise skip it. Available libs you can import: `react`, `react-dom`, `@supabase/supabase-js`, `lucide-react`, `framer-motion`.",
         "7. After the last code block, add a `### What's next?` section with 2-3 bullet suggestions for follow-up tweaks.",
         "",
         "RULES:",
