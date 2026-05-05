@@ -85,11 +85,11 @@ function SettingsPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b bg-card/60 backdrop-blur">
+      <header className="border-b bg-white/60 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-6 py-4">
           <Link
             to="/app"
-            className="grid h-9 w-9 place-items-center rounded-xl border bg-card/70 hover:bg-card"
+            className="grid h-9 w-9 place-items-center rounded-xl border bg-white/70 hover:bg-white"
             aria-label="Back to workspace"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -132,7 +132,7 @@ function SettingsPage() {
                   <button
                     onClick={onPickAvatar}
                     disabled={uploading}
-                    className="rounded-full border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-60"
+                    className="rounded-full border bg-white px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-60"
                   >
                     {uploading ? "Uploading…" : "Change picture"}
                   </button>
@@ -156,7 +156,7 @@ function SettingsPage() {
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     maxLength={60}
-                    className="w-full rounded-xl border bg-input px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                    className="w-full rounded-xl border bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
                     placeholder="Your name"
                   />
                 </div>
@@ -230,7 +230,7 @@ function TabButton({
     <button
       onClick={onClick}
       className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition ${
-        active ? "bg-card text-foreground shadow-sm" : "text-foreground/60 hover:text-foreground"
+        active ? "bg-white text-foreground shadow-sm" : "text-foreground/60 hover:text-foreground"
       }`}
     >
       {children}

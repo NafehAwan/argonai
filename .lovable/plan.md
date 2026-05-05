@@ -1,49 +1,48 @@
-## Direction
+## Problem
 
-Going for **dark + electric cyan** with an **abstract glyph logo** (no Z, no letters). Think Linear / Arc / v0 energy — confident, premium, glowy.
+Two related preview errors:
 
-## 1. New logo
+1. **`Failed to get shell by ID "cmop..."`** — Sandpack is trying to use the Nodebox runtime (a WebContainer-like Node VM) instead of the static in-browser bundler. Even though we set `bundlerURL`, the `react-ts` + `customSetup` combo can still trigger Nodebox under some conditions (any non-cached dependency, an explicit `entry`, etc.).
+2. **`LockManager.request: request() is not allowed in this context`** — `@supabase/supabase-js` calls `navigator.locks.request()` for auth token rotation. Browsers block this inside cross-origin sandboxed iframes (which Sandpack uses), so the moment generated code instantiates a Supabase client the preview throws.
 
-Generate a fresh mark at `src/assets/zalif-logo.png` (replaces the gradient Z):
+## Fix
 
-- **Concept:** a glowing orb made of thin concentric rings, with a single bright spark/comet streak slicing diagonally through it leaving a soft glow trail
-- **Color:** electric cyan (#00E5FF) on transparent background
-- **Vibe:** futuristic, abstract, no letters — works at any size
-- Update `src/components/Logo.tsx` shadow from purple to cyan glow
+### 1. Force the static in-browser bundler (`src/components/ProjectPreview.tsx`)
 
-## 2. Theme overhaul (`src/styles.css`)
+- Keep `template="react-ts"` but pass options that disable Nodebox:
+  - `bundlerURL: "https://sandpack-bundler.codesandbox.io"`
+  - `startRoute: "/"`, `skipEval: false`
+  - Remove anything that pushes Sandpack toward the node runtime (e.g. don't pass `customSetup.entry`, avoid `experimental_*` flags).
+- Add `bundlerTimeoutSecs: 120` and `recompileMode: "delayed"` to reduce flaky shell init.
 
-Switch from light pastel/helium palette to a dark theme:
+### 2. Make the Supabase stub safe for sandboxed iframes
 
-- **Background:** near-black `oklch(0.14 0.02 250)` with subtle cyan/indigo radial glows in the corners
-- **Foreground:** soft white `oklch(0.96 0.01 250)`
-- **Cards/popovers:** elevated dark surface `oklch(0.18 0.025 250)` with subtle cyan border
-- **Primary accent:** electric cyan `oklch(0.82 0.16 210)` — used for buttons, links, focus rings, the "AI" word in the wordmark
-- **Secondary accent:** deep indigo `oklch(0.55 0.22 270)` for variation
-- **Borders/inputs:** low-contrast `oklch(0.25 0.02 250)`
-- Keep `--helium-*` token names but remap their values so existing components don't break — pink→cyan, violet→indigo, blue→cyan-bright. The `text-helium` gradient becomes a cyan→indigo sweep.
-- Replace `.glass` utility to use dark frosted glass (`color-mix(in oklab, white 6%, transparent)` with cyan-tinted border)
-- Update body radial-gradient overlays to cyan + indigo on black
-- Add a new `.shadow-glow-cyan` utility for buttons/cards
+Update `SUPABASE_STUB` so the generated client never calls Web Locks:
 
-## 3. Component touch-ups
+```ts
+export const supabase = createClient(URL, KEY, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    lock: async (_name, _acquireTimeout, fn) => fn(), // no-op lock
+  },
+});
+```
 
-A handful of components hardcode light-mode colors (`text-slate-400`, `bg-white`, etc.) that need to flip:
+This eliminates the `LockManager` rejection and lets the preview boot even when the AI scaffolds a Supabase-backed app.
 
-- `src/routes/index.tsx` — hero, feature cards, testimonial cards, footer
-- `src/routes/app.tsx` — workspace shell (already uses dark slate, just verify contrast against new bg)
-- `src/routes/auth.tsx`, `src/routes/pricing.tsx`, `src/routes/settings.tsx` — swap `bg-white` cards → `bg-card`, `text-slate-*` → `text-muted-foreground` / `text-foreground`
-- Buttons styled with the helium gradient automatically pick up the new cyan→indigo gradient
+### 3. System-prompt nudge (`supabase/functions/chat/index.ts`)
 
-## 4. QA
+Add one line: when the model writes its own `src/lib/supabase.ts`, it must use the same lock-free auth options shown above. Prevents the same crash when the model inlines its own client.
 
-After implementation: open `/`, `/auth`, `/pricing`, `/settings`, `/app` in the preview, check contrast and that no white-on-white or invisible text slips through.
+### 4. Quieter dev console
+
+Filter the harmless `Unknown message type: RESET_BLANK_CHECK` warning that Sandpack posts back to our outer window — listen for it and ignore, so it stops cluttering logs.
 
 ## Files to change
 
-- `src/assets/zalif-logo.png` (regenerated)
-- `src/components/Logo.tsx` (cyan shadow)
-- `src/styles.css` (full token + body overhaul)
-- `src/routes/index.tsx`, `auth.tsx`, `pricing.tsx`, `settings.tsx` (color class fixes where hardcoded)
+- `src/components/ProjectPreview.tsx` — provider options + Supabase stub + message filter
+- `supabase/functions/chat/index.ts` — one-line prompt addition
 
-No schema, deps, or routing changes.
+No schema, deps, or routing changes needed.

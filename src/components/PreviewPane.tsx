@@ -19,13 +19,13 @@ export function PreviewPane({ html, onClose }: Props) {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-3xl border bg-card/90 shadow-helium backdrop-blur">
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl border bg-white/90 shadow-helium backdrop-blur">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <div className="flex items-center gap-1 rounded-full bg-muted p-1 text-xs font-medium">
           <button
             onClick={() => setTab("preview")}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition ${
-              tab === "preview" ? "bg-card shadow text-foreground" : "text-foreground/60"
+              tab === "preview" ? "bg-white shadow text-foreground" : "text-foreground/60"
             }`}
           >
             <Eye className="h-3.5 w-3.5" /> Preview
@@ -33,7 +33,7 @@ export function PreviewPane({ html, onClose }: Props) {
           <button
             onClick={() => setTab("code")}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition ${
-              tab === "code" ? "bg-card shadow text-foreground" : "text-foreground/60"
+              tab === "code" ? "bg-white shadow text-foreground" : "text-foreground/60"
             }`}
           >
             <Code2 className="h-3.5 w-3.5" /> Code

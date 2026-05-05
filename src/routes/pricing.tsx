@@ -71,7 +71,7 @@ function PricingPage() {
         </Link>
         <Link
           to={user ? "/app" : "/auth"}
-          className="inline-flex items-center gap-1.5 rounded-full border bg-card/70 px-4 py-2 text-sm font-medium text-foreground hover:bg-card btn-press"
+          className="inline-flex items-center gap-1.5 rounded-full border bg-white/70 px-4 py-2 text-sm font-medium text-foreground hover:bg-white btn-press"
         >
           <ArrowLeft className="h-4 w-4" /> {user ? "Back to workspace" : "Sign in"}
         </Link>
@@ -79,7 +79,7 @@ function PricingPage() {
 
       <main className="mx-auto max-w-5xl px-6 pb-20 pt-6">
         <section className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs font-medium text-foreground/70 backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full border bg-white/60 px-3 py-1 text-xs font-medium text-foreground/70 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-helium" /> Simple, friendly pricing
           </span>
           <h1 className="mt-6 text-4xl font-bold tracking-tight sm:text-5xl">
@@ -113,7 +113,7 @@ function PricingPage() {
             </ul>
             <Link
               to={user ? "/app" : "/auth"}
-              className="mt-7 inline-flex w-full items-center justify-center rounded-xl border bg-card/70 px-4 py-2.5 text-sm font-medium hover:bg-card btn-press"
+              className="mt-7 inline-flex w-full items-center justify-center rounded-xl border bg-white/70 px-4 py-2.5 text-sm font-medium hover:bg-white btn-press"
             >
               {user ? "Go to workspace" : "Get started free"}
             </Link>
@@ -162,7 +162,7 @@ function PricingPage() {
                   />
                   <button
                     disabled={joining}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow transition hover:bg-card/90 btn-press disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-foreground shadow transition hover:bg-white/90 btn-press disabled:opacity-60"
                   >
                     {joining ? <Loader2 className="h-4 w-4 animate-spin" /> : "Join the waitlist"}
                   </button>

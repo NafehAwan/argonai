@@ -97,7 +97,7 @@ function AuthPage() {
             <button
               onClick={signInGoogle}
               disabled={loading !== null}
-              className="flex w-full items-center justify-center gap-3 rounded-xl border bg-white px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition hover:bg-card/90 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-3 rounded-xl border bg-white px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition hover:bg-white/90 disabled:opacity-60"
             >
               {loading === "google" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -110,7 +110,7 @@ function AuthPage() {
             {!showEmail && (
               <button
                 onClick={() => setShowEmail(true)}
-                className="flex w-full items-center justify-center gap-3 rounded-xl border bg-card/60 px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition hover:bg-card/80"
+                className="flex w-full items-center justify-center gap-3 rounded-xl border bg-white/60 px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition hover:bg-white/80"
               >
                 <Mail className="h-4 w-4" /> Continue with email
               </button>
@@ -130,7 +130,7 @@ function AuthPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border bg-card/80 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                    className="w-full rounded-xl border bg-white/80 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -142,7 +142,7 @@ function AuthPage() {
                     minLength={6}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border bg-card/80 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+                    className="w-full rounded-xl border bg-white/80 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/40"
                     placeholder="••••••••"
                   />
                 </div>
