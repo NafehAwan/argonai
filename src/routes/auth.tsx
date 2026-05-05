@@ -6,7 +6,7 @@ import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Zalif AI" }] }),
+  head: () => ({ meta: [{ title: "Sign in — ArgonAI" }] }),
   component: AuthPage,
 });
 
@@ -54,7 +54,7 @@ function AuthPage() {
           options: { emailRedirectTo: window.location.origin + "/app" },
         });
         if (error) throw error;
-        toast.success("Welcome to Zalif!");
+        toast.success("Welcome to Argon!");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -75,7 +75,7 @@ function AuthPage() {
             <Sparkles className="h-5 w-5 text-white" />
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            <span>Zalif<span className="text-helium">AI</span></span>
+            <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </Link>
 
@@ -85,7 +85,7 @@ function AuthPage() {
               ? mode === "signin"
                 ? "Welcome back"
                 : "Create your account"
-              : "Welcome to Zalif"}
+              : "Welcome to Argon"}
           </h1>
           <p className="mt-1 text-sm text-foreground/70">
             {showEmail
@@ -169,7 +169,7 @@ function AuthPage() {
           )}
 
           <p className="mt-6 text-center text-[11px] text-foreground/50">
-            By continuing you agree to Zalif AI's Terms & Privacy.
+            By continuing you agree to ArgonAI's Terms & Privacy.
           </p>
         </div>
       </div>

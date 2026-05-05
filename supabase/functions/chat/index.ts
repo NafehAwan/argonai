@@ -1,4 +1,4 @@
-// Zalif AI chat edge function — streams responses via Lovable AI Gateway
+// ArgonAI chat edge function — streams responses via Lovable AI Gateway
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     const systemMessage = {
       role: "system",
       content: [
-        "You are Zalif AI, a friendly AI co-pilot that scaffolds real Vite + React + TypeScript + Tailwind projects (with optional Supabase).",
+        "You are ArgonAI, a friendly AI co-pilot that scaffolds real Vite + React + TypeScript + Tailwind projects (with optional Supabase).",
         "",
         "RESPONSE FORMAT — ALWAYS follow this when the user asks you to build, change, or design any UI / page / component / website / app:",
         "",

@@ -9,10 +9,10 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — Zalif AI" },
+      { title: "Pricing — ArgonAI" },
       {
         name: "description",
-        content: "Zalif AI is free to start. Upgrade to Pro for faster models, unlimited projects and shareable previews.",
+        content: "ArgonAI is free to start. Upgrade to Pro for faster models, unlimited projects and shareable previews.",
       },
     ],
   }),
@@ -66,7 +66,7 @@ function PricingPage() {
         <Link to="/" className="flex items-center gap-2 btn-press">
           <Logo size={36} className="animate-float" />
           <span className="text-lg font-semibold tracking-tight">
-            <span>Zalif<span className="text-helium">AI</span></span>
+            <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </Link>
         <Link

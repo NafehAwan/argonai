@@ -6,13 +6,13 @@ import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Zalif AI — Build websites by chatting" },
+      { title: "ArgonAI — Build websites by chatting" },
       {
         name: "description",
         content:
-          "Zalif AI is your playful AI co-pilot for designing beautiful websites and UI. Chat, preview, and ship — instantly.",
+          "ArgonAI is your playful AI co-pilot for designing beautiful websites and UI. Chat, preview, and ship — instantly.",
       },
-      { property: "og:title", content: "Zalif AI — Build by chatting" },
+      { property: "og:title", content: "ArgonAI — Build by chatting" },
       { property: "og:description", content: "Your AI co-pilot for websites and beautiful UI." },
     ],
   }),
@@ -24,7 +24,7 @@ const TESTIMONIALS = [
     name: "Maya R.",
     role: "Indie founder",
     quote:
-      "I shipped my landing page in one afternoon. Zalif felt like pairing with a friend who actually knows CSS.",
+      "I shipped my landing page in one afternoon. Argon felt like pairing with a friend who actually knows CSS.",
   },
   {
     name: "Jordan T.",
@@ -36,7 +36,7 @@ const TESTIMONIALS = [
     name: "Sam K.",
     role: "Hackathon enjoyer",
     quote:
-      "Won a hackathon with an Zalif-built dashboard. Judges thought we had a designer on the team.",
+      "Won a hackathon with an Argon-built dashboard. Judges thought we had a designer on the team.",
   },
 ];
 
@@ -48,7 +48,7 @@ function Landing() {
         <Link to="/" className="flex items-center gap-2 btn-press">
           <Logo size={36} className="animate-float" />
           <span className="text-lg font-semibold tracking-tight">
-            <span>Zalif<span className="text-helium">AI</span></span>
+            <span>Argon<span className="text-helium">AI</span></span>
           </span>
         </Link>
         <nav className="flex items-center gap-2">
@@ -95,7 +95,7 @@ function Landing() {
             by <span className="text-helium">chatting.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-foreground/70">
-            Zalif AI is your playful AI co-pilot. Describe what you want, watch it appear in a live
+            ArgonAI is your playful AI co-pilot. Describe what you want, watch it appear in a live
             preview, and keep iterating — all from one cozy chat.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -119,7 +119,7 @@ function Landing() {
             {
               icon: MessageSquare,
               title: "Chat naturally",
-              body: "Describe a landing page, a tool, a vibe — Zalif gets it.",
+              body: "Describe a landing page, a tool, a vibe — Argon gets it.",
             },
             {
               icon: Layout,
@@ -152,7 +152,7 @@ function Landing() {
               See it in action
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-base text-foreground/70">
-              Watch Zalif turn a single sentence into a polished page in seconds.
+              Watch Argon turn a single sentence into a polished page in seconds.
             </p>
           </div>
           <div className="relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-fuchsia-500 via-violet-500 to-indigo-500 p-1 shadow-helium">
@@ -242,7 +242,7 @@ function Landing() {
 
       <footer className="border-t bg-white/40 py-6 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 text-xs text-foreground/60">
-          <div>© {new Date().getFullYear()} Zalif AI</div>
+          <div>© {new Date().getFullYear()} ArgonAI</div>
           <div className="flex gap-4">
             <Link to="/pricing" className="hover:text-foreground">Pricing</Link>
             <Link to="/auth" className="hover:text-foreground">Sign in</Link>
