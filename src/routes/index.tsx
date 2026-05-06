@@ -109,7 +109,7 @@ function Landing() {
 
           <h1 className="mx-auto mt-8 max-w-4xl text-5xl font-bold leading-[1.02] tracking-tight sm:text-7xl">
             The AI workspace that{" "}
-            <span className="bg-gradient-to-r from-fuchsia-400 via-violet-300 to-cyan-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-fuchsia-300 via-pink-200 to-cyan-200 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(236,72,153,0.5)]">
               builds with you
             </span>
             .
