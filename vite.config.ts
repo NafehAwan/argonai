@@ -6,4 +6,6 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-export default defineConfig();
+// Cloudflare plugin is disabled so the app builds for Node.js/Netlify instead of
+// Cloudflare Workers. The client bundle is published from dist/client via netlify.toml.
+export default defineConfig({ cloudflare: false });
